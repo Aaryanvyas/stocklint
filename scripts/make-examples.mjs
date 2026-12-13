@@ -118,3 +118,16 @@ writeFileSync(join(alamyInvalidDir, "metadata.csv"),
 console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy and examples/alamy-invalid");
 console.log("Note: examples/shutterstock/waves.mp4 is a committed placeholder, generated with ffmpeg (see the comment above).");
 console.log("Note: examples/alamy/*.jpg and examples/alamy-invalid/small.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
+
+// Dreamstime batch: an opaque PNG (Dreamstime measures megapixels for JPG/JPEG
+// only) and the CSV headers of the official Image spreadsheet template, with
+// the filename carrying its extension.
+const dreamstimeDir = join(root, "examples", "dreamstime");
+mkdirSync(dreamstimeDir, { recursive: true });
+writeFileSync(join(dreamstimeDir, "music-icon.png"), encodePng(1200, 1200, (x, y) => {
+  const dx = x - 600, dy = y - 600;
+  return dx * dx + dy * dy < 400 * 400 ? [32, 96, 160, 255] : [245, 245, 245, 255];
+}));
+writeFileSync(join(dreamstimeDir, "metadata.csv"),
+  "Filename,Image Name,Description,Category 1,Category 2,Category 3,keywords,Free,W-EL,P-EL,SR-EL,SR-Price,Editorial,MR doc Ids\n"
+  + 'music-icon.png,Music note icon,"Flat music note icon on a light background, ready for a music category listing","151",,,"music,icon,note,song,audio,sound,flat,minimal",\n');
