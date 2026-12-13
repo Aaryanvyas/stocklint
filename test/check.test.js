@@ -566,3 +566,11 @@ test("Envato Elements rejects non-JPG files and overlong titles", () => {
   assert.ok(ids.includes("file-extension"));
   assert.ok(ids.includes("title-too-long"));
 });
+
+// The Dreamstime example batch: the official CSV headers (three category
+// columns, the filename with its extension) and an image the profile accepts.
+test("a Dreamstime batch with the official CSV headers passes", () => {
+  const result = checkBatch({ dir: join(root, "examples", "dreamstime"), platform: "dreamstime" });
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.equal(result.findings.length, 0);
+});
