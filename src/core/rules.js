@@ -22,6 +22,7 @@ export const RULES = [
   { id: "keywords-near-limit", severity: "warning", description: "Keyword count is in a zone where platform sources disagree." },
   { id: "keywords-duplicate", severity: "warning", description: "Keyword list contains duplicates (case-insensitive)." },
   { id: "keywords-empty-entry", severity: "warning", description: "Keyword list contains an empty entry, usually a double comma." },
+  { id: "keywords-stem-duplicate", severity: "warning", description: "Two keywords share a word stem, such as sunset and sunsets." },
   { id: "category-empty", severity: "error", description: "A required category or content type field is empty." },
   { id: "category-unknown", severity: "warning", description: "Category id is not in the platform's published category list." },
   { id: "file-extension", severity: "error", description: "File extension is not accepted by the platform profile." },

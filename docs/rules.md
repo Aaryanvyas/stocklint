@@ -24,6 +24,7 @@ Every finding has a rule id, severity, file, message, measured value, and fix hi
 | `keywords-near-limit` | warning | Keyword count is in a zone where platform sources disagree. |
 | `keywords-duplicate` | warning | Keyword list contains duplicates (case-insensitive). |
 | `keywords-empty-entry` | warning | Keyword list contains an empty entry, usually a double comma. |
+| `keywords-stem-duplicate` | warning | Two keywords share a word stem after a plural, `-ing` or `-ed` is stripped, such as `sunset` and `sunsets`. Words that only start alike, such as `sun` and `sunset`, do not fire. |
 | `category-empty` | error | A required category or content type field is empty. |
 | `category-unknown` | warning | Category id is not in the platform's published category list. |
 | `file-extension` | error | File extension is not accepted by the platform profile. |

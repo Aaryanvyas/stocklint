@@ -709,3 +709,24 @@ test("a Dreamstime batch with the official CSV headers passes", () => {
   assert.equal(result.ok, true, JSON.stringify(result.findings));
   assert.equal(result.findings.length, 0);
 });
+
+test("keywords that share a word stem warn, distinct words do not", () => {
+  const cases = [
+    ["sunset,sunsets,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["running,run,shoe,marathon,race day", "keywords-stem-duplicate"],
+    ["sun,sunset,beach,ocean,orange sky", null],
+    ["glasses,glass,beach,ocean,orange sky", null],
+  ];
+  for (const [keywords, expected] of cases) {
+    const dir = batch({
+      "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',
+      "metadata.csv": `Filename,Title,Keywords,Category,Releases\nsun.svg,Flat sun icon over the sea,"${keywords}",8,\n`,
+    });
+    const ids = ruleIds(checkBatch({ dir, platform: "adobe-stock" }));
+    if (expected) {
+      assert.ok(ids.includes(expected), `${keywords}: expected ${expected}, got ${ids.join(", ")}`);
+    } else {
+      assert.ok(!ids.includes("keywords-stem-duplicate"), `${keywords}: unexpected ${expected}`);
+    }
+  }
+});

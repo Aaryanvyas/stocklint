@@ -221,6 +221,21 @@ function checkTitle(record, profile, label, add) {
   }
 }
 
+// A crude English stem, enough to pair "sunset"/"sunsets" and "running"/"run"
+// without a dictionary: strip a plural, "-ing" or "-ed", then one of a doubled
+// final letter. Words that only start the same way ("sun" and "sunset") keep
+// different stems on purpose, so the rule does not guess at compounds.
+function keywordStem(word) {
+  let w = word.toLowerCase().replace(/[^\p{L}]/gu, "");
+  if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
+  else if (w.length > 4 && w.endsWith("es") && !w.endsWith("ses")) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+  if (w.length > 3 && w.at(-1) === w.at(-2)) w = w.slice(0, -1);
+  return w;
+}
+
 function checkKeywords(record, profile, label, add) {
   const raw = record[profile.csv.keywordsField] || "";
   const parts = raw.split(",");
@@ -242,6 +257,20 @@ function checkKeywords(record, profile, label, add) {
     add("keywords-duplicate", "warning", label,
       `Duplicate keywords: ${[...new Set(dupes)].join(", ")}.`, dupes.length,
       "Keep each keyword once.");
+  }
+  const stemGroups = new Map();
+  for (const kw of keywords) {
+    const key = keywordStem(kw);
+    if (!key) continue;
+    const group = stemGroups.get(key) || [];
+    if (!group.some((seenKw) => seenKw.toLowerCase() === kw.toLowerCase())) group.push(kw);
+    stemGroups.set(key, group);
+  }
+  const stemPairs = [...stemGroups.values()].filter((group) => group.length > 1);
+  if (stemPairs.length) {
+    add("keywords-stem-duplicate", "warning", label,
+      `Keywords share a word stem: ${stemPairs.map((group) => group.join(" / ")).join("; ")}.`,
+      stemPairs.length, "Use one form of the word; agencies fold the rest together.");
   }
   if (profile.metadata.keywordsMin && keywords.length < profile.metadata.keywordsMin) {
     add("keywords-too-few", "error", label,
