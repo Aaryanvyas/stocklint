@@ -1,0 +1,92 @@
+{
+  "csv": {
+    "categoryField": null,
+    "filenameField": "OriginalFilename",
+    "filenameIncludesExtension": true,
+    "headers": [
+      "OriginalFilename",
+      "Title",
+      "Description",
+      "Keywords"
+    ],
+    "keywordsField": "Keywords",
+    "maxBytes": null,
+    "maxRows": null,
+    "optionalHeaders": [
+      "City",
+      "Region",
+      "Country",
+      "Specifysource",
+      "Modelreleased",
+      "Propertyreleased",
+      "Release",
+      "Copyright",
+      "Price",
+      "Editorial"
+    ],
+    "titleField": "Title"
+  },
+  "files": {
+    "extensions": [
+      ".mov",
+      ".mp4",
+      ".r3d",
+      ".zip"
+    ],
+    "image": {
+      "maxMegapixels": null,
+      "maxSide": null,
+      "megapixelExtensions": [],
+      "minMegapixels": null,
+      "minShortestSide": null
+    },
+    "maxBytes": null,
+    "maxBytesByExtension": {}
+  },
+  "id": "storyblocks",
+  "lastVerified": "2026-12-14",
+  "metadata": {
+    "categoryRequired": false,
+    "filenameMaxChars": null,
+    "keywordsMax": 100,
+    "keywordsMin": 6,
+    "keywordsWarnAt": null,
+    "titleMaxChars": 140,
+    "titleMinWords": null,
+    "titleWarnChars": null
+  },
+  "name": "Storyblocks",
+  "notes": [
+    "Scope: Storyblocks contributor footage and animations (video). Photos and vector art are not part of the contributor video submission requirements, so JPEG, PNG, EPS and SVG are not in the profile. Audio tracks and After Effects or Premiere templates have their own requirements pages and are out of scope for this profile.",
+    "Formats, verified 2026-12-14 against Storyblocks' \"What are the submission requirements for video and animations?\" (updated January 9, 2026): HD footage \"must be submitted as an MOV file\"; 4K \"may be submitted as an MOV, MP4, or raw R3D file\" (R3D may come zipped with its RMD sidecar, which is why `.zip` is accepted); 8K is MP4 (H.264 or HEVC) only. StockLint accepts .mov, .mp4, .r3d and .zip but cannot tell an HD MP4 (not accepted) from a 4K or 8K MP4 (accepted), so it does not reject HD MP4 files.",
+    "Accepted resolutions are a fixed list: 1280x720, 1920x1080, 720x1280, 1080x1920 (HD), 3840x2160, 4096x2160, 4096x2304, 2160x3840, 2160x4096, 2304x4096 (4K) and 7680x4320 (8K). Accepted frame rates: 23.98, 24, 25, 29.97, 30, 48, 50, 59.94, 60. Codecs: Photo-JPEG (quality 75 to 90), MJPEG, Motion JPEG A/B, Apple ProRes 422/4444, DNxHD and H.264 (minimum bitrate of 50,000 kbps); files with alpha channels must use the Animation or PNG codec. Visibly interlaced footage is not accepted. StockLint's video check only reports what ffprobe reads (and warns below its generic 1 Mbps floor); it does not enforce this resolution list, the frame rates, the codecs or the 50 Mbps H.264 floor.",
+    "Duration: footage is at most 3 minutes and animations at most 5 minutes; 360 footage runs 30 seconds to 5 minutes. File size depends on resolution: HD at most 4 GB, 4K at most 6 GB, 360 footage at most 25 GB. Because the cap depends on resolution and content type, files.maxBytes is null and size is not enforced.",
+    "Vertical video (\"Vertical video submission FAQs\", October 31, 2025): only vertical footage is accepted, at 720x1280, 1080x1920, 2160x3840, 2160x4096 or 2304x4096; vertical motion backgrounds and templates are auto-rejected, vertical content must not be uploaded sideways, and 16:9 footage cropped to vertical is discouraged as a near-duplicate.",
+    "Audio: \"In most cases, content containing audio will not be accepted\", except clean diegetic sound with no copyrighted voices or music. StockLint reports the audio stream ffprobe finds but does not reject it.",
+    "Metadata (\"What are the metadata submission requirements?\"): titles have a minimum length of 16 characters and a maximum of 140 (65 is the target), should read like a sentence, must be unique per file, and must not match the filename; keywords need a minimum of 6 and a maximum of 100 (15 to 30 recommended). StockLint enforces the 140-character title cap and the 6 to 100 keyword range. It does not enforce the 16-character title minimum (profiles have a word minimum, not a character minimum), title uniqueness, or the filename-versus-title rule; its generic title-keyword-list warning covers the \"sentence, not a list\" guidance.",
+    "CSV: Storyblocks offers its own CSV templates and also accepts CSVs formatted for Shutterstock or Pond5 (\"How do I tag my content?\"). Its own template's column names are not published on the help pages, so this profile uses the Pond5 layout (OriginalFilename, Title, Description, Keywords, with Pond5's optional trailing columns), which carries a separate Title field. Storyblocks can also read IPTC Core Headline, Description, Title and Keywords embedded in video files; StockLint does not read embedded IPTC.",
+    "Other rules StockLint cannot check: no embedded watermark or copyright, no duplicate submissions in several formats or resolutions, editorial marking for discernible logos or branding, and model releases for minors even when content is editorial."
+  ],
+  "sources": [
+    {
+      "label": "Storyblocks Contributor FAQ: What are the submission requirements for video and animations? (official, updated January 9, 2026): formats, resolutions, frame rates, codecs, duration, file size, audio",
+      "url": "https://contribute-faq.storyblocks.com/en/articles/4543771-what-are-the-submission-requirements-for-video-and-animations",
+      "verified": "2026-12-14"
+    },
+    {
+      "label": "Storyblocks Contributor FAQ: Vertical video submission FAQs (official, October 31, 2025)",
+      "url": "https://contribute-faq.storyblocks.com/en/articles/12685225-vertical-video-submission-faqs",
+      "verified": "2026-12-14"
+    },
+    {
+      "label": "Storyblocks Contributor FAQ: What are the metadata submission requirements? (official): title 16 to 140 characters, 6 to 100 keywords",
+      "url": "https://contribute-faq.storyblocks.com/en/articles/4543732-what-are-the-metadata-submission-requirements",
+      "verified": "2026-12-14"
+    },
+    {
+      "label": "Storyblocks Contributor FAQ: How do I tag my content? (official): CSV templates, Shutterstock and Pond5 CSVs accepted, embedded IPTC fields",
+      "url": "https://contribute-faq.storyblocks.com/en/articles/4571000-how-do-i-tag-my-content",
+      "verified": "2026-12-14"
+    }
+  ]
+}
