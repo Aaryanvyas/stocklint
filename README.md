@@ -2,6 +2,7 @@
 
 [![Aderali06/stocklint MCP server](https://glama.ai/mcp/servers/Aderali06/stocklint/badges/score.svg)](https://glama.ai/mcp/servers/Aderali06/stocklint)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/aderali06/stocklint)
+[![StockLint MCP server](https://mcprush.com/badge/stocklint-mcp/card.svg)](https://mcprush.com/to/stocklint-mcp?ref=badge)
 
 Preflight checker for microstock submissions. Like ESLint, but for stock contributors.
 
