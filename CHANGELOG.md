@@ -9,6 +9,8 @@ All notable changes to StockLint are documented here. The format follows
 ### Added
 
 - Alamy platform profile (#38). Ten platforms supported.
+- Wirestock platform profile (#45), verified against Wirestock's official
+  submission guidelines and terms of use.
 
 ## [0.3.0] - 2026-12-12
 

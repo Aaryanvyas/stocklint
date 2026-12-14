@@ -430,6 +430,69 @@ test("VectorStock rejects non-EPS artwork and non-JPEG previews", () => {
   assert.ok(extensionFindings.some((f) => f.file === "a.png"));
 });
 
+test("Wirestock profile matches the verified official submission guidelines", () => {
+  const p = loadProfile("wirestock");
+  assert.equal(p.id, "wirestock");
+  assert.equal(p.name, "Wirestock");
+  assert.deepEqual([...p.files.extensions].sort(), [".avi", ".eps", ".jpeg", ".jpg", ".mov", ".mp4"]);
+  assert.deepEqual(p.csv.headers, ["Filename", "Title", "Description", "Keywords"]);
+  assert.equal(p.csv.categoryField, null);
+  assert.equal(p.metadata.categoryRequired, false);
+  assert.equal(p.files.image.minMegapixels, 6);
+  assert.deepEqual(p.files.image.megapixelExtensions, [".jpg", ".jpeg"]);
+  // Not published on Wirestock's official pages, so left unset rather than guessed.
+  for (const key of ["keywordsMin", "keywordsMax", "keywordsWarnAt", "titleMaxChars", "titleMinWords", "titleWarnChars", "filenameMaxChars"]) {
+    assert.equal(p.metadata[key], null, key);
+  }
+  assert.equal(p.files.maxBytes, null);
+  assert.deepEqual(p.files.maxBytesByExtension, {});
+  assert.equal(p.files.image.maxMegapixels, null);
+  assert.equal(p.files.image.maxSide, null);
+  assert.equal(p.csv.maxBytes, null);
+  assert.equal(p.csv.maxRows, null);
+  assert.equal(p.lastVerified, "2026-12-13");
+
+  const guidelines = "https://wirestock.io/docs/submission-guidelines";
+  const terms = "https://wirestock.io/docs/terms-of-use";
+  assert.ok(p.sources.some((s) => s.url === guidelines && s.verified === p.lastVerified));
+  assert.ok(p.sources.some((s) => s.url === terms && s.verified === p.lastVerified));
+  assert.ok(p.sources.every((s) => s.url.startsWith("https://") && s.label && s.verified));
+
+  const notes = p.notes.join("\n").toLowerCase();
+  for (const required of ["3000 pixels", "6 megapixels", "eps 8 or eps 10", "mp4, mov, or avi", "at least 5 seconds", "720p", "ai-generated", "marketplace", "january 20, 2026"]) {
+    assert.ok(notes.includes(required), `expected notes to mention ${required}`);
+  }
+});
+
+test("Wirestock valid example batch passes", () => {
+  const dir = join(root, "examples", "wirestock-valid");
+  const result = checkBatch({ dir, platform: "wirestock" });
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.equal(result.findings.length, 0, JSON.stringify(result.findings));
+  assert.equal(result.rowsChecked, 2);
+  assert.equal(result.filesChecked, 2);
+});
+
+test("Wirestock invalid example batch fails with verified checks", () => {
+  const dir = join(root, "examples", "wirestock-invalid");
+  const result = checkBatch({ dir, platform: "wirestock" });
+  assert.equal(result.ok, false);
+  const ids = ruleIds(result);
+  for (const id of ["title-empty", "image-megapixels", "file-extension", "keywords-duplicate"]) {
+    assert.ok(ids.includes(id), `expected ${id} in ${ids.join(",")}`);
+  }
+  const extensionFiles = result.findings.filter((f) => f.ruleId === "file-extension").map((f) => f.file).sort();
+  assert.deepEqual(extensionFiles, ["badge.png", "badge.svg"]);
+});
+
+test("Wirestock enforces the 6 MP photo floor at the boundary", () => {
+  const csv = 'Filename,Title,Description,Keywords\na.jpg,"Harbor at dusk with boats","Boats in a harbor.","harbor,boats,dusk"\n';
+  const atFloor = checkBatch({ dir: batch({ "a.jpg": jpegFixture({ width: 3000, height: 2000 }), "metadata.csv": csv }), platform: "wirestock" });
+  assert.ok(!ruleIds(atFloor).includes("image-megapixels"), JSON.stringify(atFloor.findings));
+  const below = checkBatch({ dir: batch({ "a.jpg": jpegFixture({ width: 2999, height: 2000 }), "metadata.csv": csv }), platform: "wirestock" });
+  assert.ok(ruleIds(below).includes("image-megapixels"), JSON.stringify(below.findings));
+});
+
 test("Alamy profile carries the official photo, vector and tag limits", () => {
   const p = loadProfile("alamy");
   assert.deepEqual(p.csv.headers, ["Filename", "Caption", "Tags"]);

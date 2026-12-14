@@ -115,9 +115,42 @@ writeFileSync(join(alamyInvalidDir, "metadata.csv"),
   + 'small.jpg,,"sun,field"\n'
   + `graphic.svg,"Flat sun graphic","${Array.from({ length: 51 }, (_, i) => `tag${i + 1}`).join(",")}"\n`);
 
-console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy and examples/alamy-invalid");
+// Wirestock valid batch: a 4000x3000 photo JPEG (12 MP, above the 6 MP floor
+// and 3000 px on the longest side) and an EPS vector.
+const wirestockDir = join(root, "examples", "wirestock-valid");
+mkdirSync(wirestockDir, { recursive: true });
+writeFileSync(join(wirestockDir, "harbor.jpg"), jpegFixture({ width: 4000, height: 3000 }));
+writeFileSync(join(wirestockDir, "flat-moon.eps"), `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1000 1000
+0 0 1000 1000 rectfill
+showpage
+%%EOF
+`);
+writeFileSync(join(wirestockDir, "metadata.csv"),
+  "Filename,Title,Description,Keywords\n"
+  + 'harbor.jpg,"Fishing boats moored in a quiet harbor at dusk","Small fishing boats tied up in a calm harbor as the evening light fades.","harbor,boats,fishing,dusk,sea,coast,evening,travel,water,village"\n'
+  + 'flat-moon.eps,"Flat crescent moon icon on a dark blue background","Simple flat vector icon of a crescent moon for night and sleep themes.","moon,crescent,icon,flat,night,sleep,vector,illustration,sky,minimal"\n');
+
+// Wirestock invalid batch: a 2000x2000 JPEG (4 MP, below the 6 MP floor) with
+// an empty title, a PNG and an SVG (Wirestock takes JPEG photos and EPS
+// vectors only), and duplicate keywords.
+const wirestockInvalidDir = join(root, "examples", "wirestock-invalid");
+mkdirSync(wirestockInvalidDir, { recursive: true });
+writeFileSync(join(wirestockInvalidDir, "small.jpg"), jpegFixture({ width: 2000, height: 2000 }));
+writeFileSync(join(wirestockInvalidDir, "badge.png"), encodePng(300, 300, () => [30, 60, 120, 255]));
+writeFileSync(join(wirestockInvalidDir, "badge.svg"), `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <circle cx="500" cy="500" r="430" fill="#1e3c78"/>
+</svg>
+`);
+writeFileSync(join(wirestockInvalidDir, "metadata.csv"),
+  "Filename,Title,Description,Keywords\n"
+  + 'small.jpg,,"A small square photo.","harbor,boats"\n'
+  + 'badge.png,"Blue round badge","A blue round badge.","badge,blue,round"\n'
+  + 'badge.svg,"Blue round badge vector","A blue round badge as a vector.","badge,blue,badge,vector"\n');
+
+console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid and examples/wirestock-invalid");
 console.log("Note: examples/shutterstock/waves.mp4 is a committed placeholder, generated with ffmpeg (see the comment above).");
-console.log("Note: examples/alamy/*.jpg and examples/alamy-invalid/small.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
+console.log("Note: examples/alamy/*.jpg, examples/alamy-invalid/small.jpg and examples/wirestock-*/*.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
 
 // Dreamstime batch: an opaque PNG (Dreamstime measures megapixels for JPG/JPEG
 // only) and the CSV headers of the official Image spreadsheet template, with
