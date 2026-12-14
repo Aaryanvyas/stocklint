@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -58,4 +58,30 @@ test("--format html is rejected when the value is unknown", () => {
   const out = cli("check", join(root, "examples", "valid"), "--platform", "adobe-stock", "--format", "pdf");
   assert.notEqual(out.status, 0);
   assert.match(out.stderr + out.stdout, /--format must be/);
+});
+
+test("a second run does not report the report it wrote", () => {
+  const dir = mkdtempSync(join(tmpdir(), "stocklint-twice-"));
+  cpSync(join(root, "examples", "valid"), dir, { recursive: true });
+
+  const first = cli("check", dir, "--platform", "adobe-stock", "--format", "html");
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+
+  const second = cli("check", dir, "--platform", "adobe-stock", "--format", "html");
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.doesNotMatch(second.stdout, /file-extra/);
+  assert.doesNotMatch(second.stdout, /file-extension/);
+});
+
+test("--format html refuses to write through a symlink", () => {
+  const dir = mkdtempSync(join(tmpdir(), "stocklint-link-"));
+  cpSync(join(root, "examples", "valid"), dir, { recursive: true });
+  const csv = join(dir, "metadata.csv");
+  const before = readFileSync(csv, "utf8");
+  symlinkSync("metadata.csv", join(dir, "report.html"));
+
+  const out = cli("check", dir, "--platform", "adobe-stock", "--format", "html");
+  assert.notEqual(out.status, 0);
+  assert.match(out.stderr + out.stdout, /Refusing to write the report through the symlink/);
+  assert.equal(readFileSync(csv, "utf8"), before, "the link target is untouched");
 });

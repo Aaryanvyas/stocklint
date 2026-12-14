@@ -1,7 +1,7 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkBatch } from "./core/check.js";
+import { HTML_REPORT_FILENAME, checkBatch } from "./core/check.js";
 import { listProfiles, loadProfile } from "./core/profiles.js";
 import { RULES } from "./core/rules.js";
 import { runMcpServer } from "./mcp/server.js";
@@ -70,7 +70,12 @@ function checkCommand(args) {
   const result = checkBatch({ dir, platform: flags.platform, csvPath: flags.csv || null, recursive: Boolean(flags.recursive) });
   if (format === "json") console.log(JSON.stringify(result, null, 2));
   else if (format === "html") {
-    const file = join(dir, "report.html");
+    const file = join(dir, HTML_REPORT_FILENAME);
+    // Writing through a link would replace whatever it points at, and
+    // listAssets() skips links, so a check could pass and then lose a file.
+    let existing = null;
+    try { existing = lstatSync(file); } catch (e) { if (e.code !== "ENOENT") throw e; }
+    if (existing && existing.isSymbolicLink()) throw new Error(`Refusing to write the report through the symlink ${file}`);
     writeFileSync(file, formatHtml(result));
     console.log(`Wrote ${file}`);
   } else console.log(formatText(result));
