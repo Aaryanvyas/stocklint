@@ -4,16 +4,20 @@ All notable changes to StockLint are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-15
 
 ### Added
 
-- Alamy platform profile (#38). Ten platforms supported.
+- Envato Elements, Alamy, and VectorStock platform profiles (#41, #42, #43).
 - Wirestock platform profile (#45), verified against Wirestock's official
   submission guidelines and terms of use.
 - Storyblocks platform profile (#47), verified against Storyblocks' official
-  contributor FAQ (video and animation, vertical video and metadata
-  submission requirements).
+  contributor FAQ.
+- Dreamstime example batch (#51).
+
+Fourteen platforms supported: 123RF, Adobe Stock, Alamy, Depositphotos,
+Dreamstime, Envato Elements, iStock, MiriCanvas, Pond5, Shutterstock,
+Storyblocks, Vecteezy, VectorStock, and Wirestock.
 
 ## [0.3.0] - 2026-12-12
 
