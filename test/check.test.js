@@ -493,6 +493,78 @@ test("Wirestock enforces the 6 MP photo floor at the boundary", () => {
   assert.ok(ruleIds(below).includes("image-megapixels"), JSON.stringify(below.findings));
 });
 
+test("Storyblocks profile matches the verified official contributor FAQ", () => {
+  const p = loadProfile("storyblocks");
+  assert.equal(p.id, "storyblocks");
+  assert.equal(p.name, "Storyblocks");
+  assert.deepEqual([...p.files.extensions].sort(), [".mov", ".mp4", ".r3d", ".zip"]);
+  assert.deepEqual(p.csv.headers, ["OriginalFilename", "Title", "Description", "Keywords"]);
+  assert.equal(p.csv.titleField, "Title");
+  assert.equal(p.csv.categoryField, null);
+  assert.equal(p.metadata.categoryRequired, false);
+  assert.equal(p.metadata.titleMaxChars, 140);
+  assert.equal(p.metadata.keywordsMin, 6);
+  assert.equal(p.metadata.keywordsMax, 100);
+  // Not published as a single number (size depends on resolution) or not
+  // expressible in a profile field, so left unset rather than guessed.
+  for (const key of ["keywordsWarnAt", "titleMinWords", "titleWarnChars", "filenameMaxChars"]) {
+    assert.equal(p.metadata[key], null, key);
+  }
+  assert.equal(p.files.maxBytes, null);
+  assert.deepEqual(p.files.maxBytesByExtension, {});
+  assert.equal(p.csv.maxBytes, null);
+  assert.equal(p.csv.maxRows, null);
+  assert.equal(p.lastVerified, "2026-12-14");
+
+  for (const url of [
+    "https://contribute-faq.storyblocks.com/en/articles/4543771-what-are-the-submission-requirements-for-video-and-animations",
+    "https://contribute-faq.storyblocks.com/en/articles/12685225-vertical-video-submission-faqs",
+    "https://contribute-faq.storyblocks.com/en/articles/4543732-what-are-the-metadata-submission-requirements",
+    "https://contribute-faq.storyblocks.com/en/articles/4571000-how-do-i-tag-my-content",
+  ]) {
+    assert.ok(p.sources.some((s) => s.url === url && s.verified === p.lastVerified), url);
+  }
+  assert.ok(p.sources.every((s) => s.url.startsWith("https://") && s.label && s.verified));
+
+  const notes = p.notes.join("\n").toLowerCase();
+  for (const required of ["must be submitted as an mov file", "1920x1080", "23.98", "50,000 kbps", "at most 3 minutes", "4 gb", "6 gb", "vertical", "16 characters", "shutterstock or pond5", "diegetic"]) {
+    assert.ok(notes.includes(required), `expected notes to mention ${required}`);
+  }
+});
+
+test("Storyblocks valid example batch passes", () => {
+  const result = checkBatch({ dir: join(root, "examples", "storyblocks-valid"), platform: "storyblocks" });
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.ok(result.findings.every((f) => f.severity !== "error"), JSON.stringify(result.findings));
+  assert.equal(result.rowsChecked, 1);
+  assert.equal(result.filesChecked, 1);
+});
+
+test("Storyblocks invalid example batch fails with verified checks", () => {
+  const result = checkBatch({ dir: join(root, "examples", "storyblocks-invalid"), platform: "storyblocks" });
+  assert.equal(result.ok, false);
+  const ids = ruleIds(result);
+  for (const id of ["file-extension", "title-too-long", "keywords-too-few"]) {
+    assert.ok(ids.includes(id), `expected ${id} in ${ids.join(",")}`);
+  }
+  const extensionFiles = result.findings.filter((f) => f.ruleId === "file-extension").map((f) => f.file).sort();
+  assert.deepEqual(extensionFiles, ["skyline.jpg", "traffic.avi"]);
+});
+
+test("Storyblocks enforces the 140-character title cap and the 6 to 100 keyword range at the boundaries", () => {
+  const kw = (n) => Array.from({ length: n }, (_, i) => `tag${i + 1}`).join(",");
+  const run = (title, keywords) => ruleIds(checkBatch({
+    dir: batch({ "a.mp4": Buffer.alloc(0), "metadata.csv": `OriginalFilename,Title,Description,Keywords\na.mp4,"${title}","A clip.","${keywords}"\n` }),
+    platform: "storyblocks",
+  }));
+  const ok = run("x".repeat(140), kw(6));
+  assert.ok(!ok.includes("title-too-long") && !ok.includes("keywords-too-few"), ok.join(","));
+  assert.ok(run("x".repeat(141), kw(6)).includes("title-too-long"));
+  assert.ok(run("A short clip title here", kw(5)).includes("keywords-too-few"));
+  assert.ok(!run("A short clip title here", kw(100)).includes("keywords-too-many"));
+  assert.ok(run("A short clip title here", kw(101)).includes("keywords-too-many"));
+});
+
 test("Alamy profile carries the official photo, vector and tag limits", () => {
   const p = loadProfile("alamy");
   assert.deepEqual(p.csv.headers, ["Filename", "Caption", "Tags"]);

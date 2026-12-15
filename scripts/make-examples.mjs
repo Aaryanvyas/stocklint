@@ -148,9 +148,33 @@ writeFileSync(join(wirestockInvalidDir, "metadata.csv"),
   + 'badge.png,"Blue round badge","A blue round badge.","badge,blue,round"\n'
   + 'badge.svg,"Blue round badge vector","A blue round badge as a vector.","badge,blue,badge,vector"\n');
 
-console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid and examples/wirestock-invalid");
-console.log("Note: examples/shutterstock/waves.mp4 is a committed placeholder, generated with ffmpeg (see the comment above).");
-console.log("Note: examples/alamy/*.jpg, examples/alamy-invalid/small.jpg and examples/wirestock-*/*.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
+// Storyblocks valid batch: a CSV for an HD MOV clip (Storyblocks takes HD
+// footage as MOV only). The MOV itself is a committed placeholder generated
+// with ffmpeg (testsrc2 at 2 Mbps, above the 1 Mbps bitrate floor):
+//   ffmpeg -y -f lavfi -i "testsrc2=duration=1:size=1280x720:rate=30" \
+//     -c:v libx264 -b:v 2M -minrate 2M -maxrate 2M -bufsize 2M -pix_fmt yuv420p \
+//     -map_metadata -1 -fflags +bitexact -flags:v +bitexact city-lights.mov
+const storyblocksDir = join(root, "examples", "storyblocks-valid");
+mkdirSync(storyblocksDir, { recursive: true });
+writeFileSync(join(storyblocksDir, "metadata.csv"),
+  "OriginalFilename,Title,Description,Keywords\n"
+  + 'city-lights.mov,"Colorful test pattern shapes moving across a dark screen","Animated color bars and shapes moving over a dark background.","pattern,color,shapes,motion,animation,background,abstract,digital,screen,test"\n');
+
+// Storyblocks invalid batch: a JPEG photo and an AVI clip (Storyblocks takes
+// footage as MOV, MP4 or R3D only), a 143-character title (the cap is 140)
+// and a row with 5 keywords (the minimum is 6).
+const storyblocksInvalidDir = join(root, "examples", "storyblocks-invalid");
+mkdirSync(storyblocksInvalidDir, { recursive: true });
+writeFileSync(join(storyblocksInvalidDir, "skyline.jpg"), jpegFixture({ width: 4000, height: 3000 }));
+writeFileSync(join(storyblocksInvalidDir, "traffic.avi"), Buffer.from("RIFF\0\0\0\0AVI LIST"));
+writeFileSync(join(storyblocksInvalidDir, "metadata.csv"),
+  "OriginalFilename,Title,Description,Keywords\n"
+  + 'skyline.jpg,"Aerial view of a city skyline at night with brightly lit office towers, busy streets below and a calm river reflecting the colorful city lights","A city skyline at night.","city,skyline,night,towers,lights,urban"\n'
+  + 'traffic.avi,"Evening traffic moving along a wide city avenue","Cars driving along an avenue in the evening.","traffic,cars,city,evening,avenue"\n');
+
+console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid, examples/wirestock-invalid, examples/storyblocks-valid and examples/storyblocks-invalid");
+console.log("Note: examples/shutterstock/waves.mp4 and examples/storyblocks-valid/city-lights.mov are committed placeholders, generated with ffmpeg (see the comments above).");
+console.log("Note: examples/alamy/*.jpg, examples/alamy-invalid/small.jpg and examples/wirestock-*/*.jpg and examples/storyblocks-invalid/skyline.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
 
 // Dreamstime batch: an opaque PNG (Dreamstime measures megapixels for JPG/JPEG
 // only) and the CSV headers of the official Image spreadsheet template, with

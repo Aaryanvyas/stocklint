@@ -11,6 +11,9 @@ All notable changes to StockLint are documented here. The format follows
 - Alamy platform profile (#38). Ten platforms supported.
 - Wirestock platform profile (#45), verified against Wirestock's official
   submission guidelines and terms of use.
+- Storyblocks platform profile (#47), verified against Storyblocks' official
+  contributor FAQ (video and animation, vertical video and metadata
+  submission requirements).
 
 ## [0.3.0] - 2026-12-12
 
