@@ -48,12 +48,17 @@ node bin/stocklint.js check ./batch --platform adobe-stock --csv metadata.csv
 # Machine-readable output for scripts and CI
 node bin/stocklint.js check ./batch --platform shutterstock --format json
 
+# A single self-contained report.html, for a client or a CI artifact
+node bin/stocklint.js check ./batch --platform adobe-stock --format html
+
 # List platform profiles and rules
 node bin/stocklint.js platforms
 node bin/stocklint.js rules --platform vecteezy
 ```
 
 If `--csv` is omitted, StockLint looks for `metadata.csv` in the folder, or the only CSV file present.
+
+`--format html` writes `report.html` into the batch folder. It carries no script and no external asset, so it opens offline and can be attached to a delivery note.
 
 Exit codes: `0` no errors, `1` errors found, `2` usage error.
 

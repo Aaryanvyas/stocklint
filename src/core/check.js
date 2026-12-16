@@ -7,6 +7,10 @@ import { imageSize, jpegHasExifGps } from "./image.js";
 import { pngAlphaMargin } from "./png-alpha.js";
 import { loadProfile } from "./profiles.js";
 
+// The name `--format html` writes at the batch root. Discovery skips it, so a
+// second run does not report the report as an unexpected asset.
+export const HTML_REPORT_FILENAME = "report.html";
+
 const VIDEO_EXTS = new Set([".mov", ".mp4", ".mpg", ".mpeg", ".avi", ".webm"]);
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".eps", ".epsf"]);
 
@@ -82,6 +86,7 @@ function listAssets(dir, recursive) {
       if (entry.isDirectory()) { if (recursive) walk(full, rel); continue; }
       if (!entry.isFile()) continue;
       if (extname(entry.name).toLowerCase() === ".csv") continue;
+      if (entry.name.toLowerCase() === HTML_REPORT_FILENAME) continue;
       out.push({ name: entry.name, rel, path: full, size: statSync(full).size, ext: extname(entry.name).toLowerCase() });
     }
   };

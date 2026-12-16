@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkBatch } from "./core/check.js";
+import { HTML_REPORT_FILENAME, checkBatch } from "./core/check.js";
 import { listProfiles, loadProfile } from "./core/profiles.js";
 import { RULES } from "./core/rules.js";
 import { runMcpServer } from "./mcp/server.js";
@@ -12,7 +12,7 @@ const HELP = `stocklint ${pkg.version}
 Preflight checker for microstock submissions.
 
 Usage:
-  stocklint check <folder> --platform <id> [--csv <file>] [--format text|json] [--recursive]
+  stocklint check <folder> --platform <id> [--csv <file>] [--format text|json|html] [--recursive]
   stocklint platforms [--format text|json]
   stocklint rules [--platform <id>] [--format text|json]
   stocklint mcp
@@ -66,10 +66,19 @@ function checkCommand(args) {
   if (!dir) throw new Error("check needs a folder: stocklint check <folder> --platform <id>");
   if (!flags.platform) throw new Error("check needs --platform <id>");
   const format = flags.format || "text";
-  if (!["text", "json"].includes(format)) throw new Error("--format must be text or json");
+  if (!["text", "json", "html"].includes(format)) throw new Error("--format must be text, json or html");
   const result = checkBatch({ dir, platform: flags.platform, csvPath: flags.csv || null, recursive: Boolean(flags.recursive) });
   if (format === "json") console.log(JSON.stringify(result, null, 2));
-  else console.log(formatText(result));
+  else if (format === "html") {
+    const file = join(dir, HTML_REPORT_FILENAME);
+    // Writing through a link would replace whatever it points at, and
+    // listAssets() skips links, so a check could pass and then lose a file.
+    let existing = null;
+    try { existing = lstatSync(file); } catch (e) { if (e.code !== "ENOENT") throw e; }
+    if (existing && existing.isSymbolicLink()) throw new Error(`Refusing to write the report through the symlink ${file}`);
+    writeFileSync(file, formatHtml(result));
+    console.log(`Wrote ${file}`);
+  } else console.log(formatText(result));
   return result.ok ? 0 : 1;
 }
 
@@ -86,6 +95,50 @@ export function formatText(result) {
   }
   lines.push("", `Summary: ${result.summary.errors} error(s), ${result.summary.warnings} warning(s), ${result.summary.infos} info.`);
   return lines.join("\n");
+}
+
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// One file, no script and no external asset, so it opens from an inbox or an
+// artifact upload. The rows match formatText() so the two never disagree.
+export function formatHtml(result) {
+  const rows = result.findings.map((f) => `      <tr class="sev-${escapeHtml(f.severity)}">
+        <td>${escapeHtml(f.severity)}</td>
+        <td>${escapeHtml(f.file)}</td>
+        <td><code>${escapeHtml(f.ruleId)}</code></td>
+        <td>${escapeHtml(f.message)}${f.fix ? `<div class="fix">fix: ${escapeHtml(f.fix)}</div>` : ""}</td>
+      </tr>`).join("\n");
+  const body = rows || '      <tr><td colspan="4" class="clean">No findings. Batch looks clean.</td></tr>';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StockLint: ${escapeHtml(result.platformName)}</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; color: #1b1b1b; }
+  h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+  p.meta { color: #555; margin: 0 0 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr.sev-error td:first-child { color: #b00020; font-weight: 600; }
+  tr.sev-warning td:first-child { color: #8a5a00; font-weight: 600; }
+  .fix { color: #555; font-size: .9em; }
+  .clean { color: #0a6b2d; }
+</style>
+</head>
+<body>
+<h1>StockLint: ${escapeHtml(result.platformName)}</h1>
+<p class="meta">Folder: ${escapeHtml(result.dir)} &middot; Files: ${result.filesChecked} &middot; CSV rows: ${result.rowsChecked} &middot; ${result.summary.errors} error(s), ${result.summary.warnings} warning(s), ${result.summary.infos} info</p>
+<table>
+  <thead><tr><th>Severity</th><th>File</th><th>Rule</th><th>Message</th></tr></thead>
+  <tbody>
+${body}
+  </tbody>
+</table>
+</body>
+</html>
+`;
 }
 
 function platformsCommand(args) {
