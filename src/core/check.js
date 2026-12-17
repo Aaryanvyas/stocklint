@@ -223,19 +223,25 @@ function checkTitle(record, profile, label, add) {
 
 // A crude English stem, enough to pair "sunset"/"sunsets", "bus"/"buses",
 // "dance"/"dancing" and "study"/"studied" without a dictionary: strip a plural,
-// consonant-y past, "-ing" or "-ed". Keep word boundaries, digits and symbols
-// so "green house"/"greenhouse", "C++"/"C#" and "2d"/"3d" stay distinct. A
-// final "e" is never stripped from an uninflected word ("plan"/"plane",
-// "cap"/"cape" stay apart). An inflected single-syllable consonant-vowel-
-// consonant stem keeps its silent-e spelling only, so "hoping" matches "hope"
-// and not "hop" while "hopping" matches "hop"; other stems also offer the
-// silent-e spelling ("dancing" matches "dance"). A doubled final consonant
-// keeps both spellings, so "filling" matches "fill" and "called" matches
-// "call" without losing "planning"/"hop" pairings.
+// consonant-y past, "-ing" or "-ed", and keep the literal word as one candidate
+// so a base that itself ends in "-ed"/"-ing" ("speed"/"speeding") still pairs.
+// Keep word boundaries, digits and symbols so "green house"/"greenhouse",
+// "C++"/"C#" and "2d"/"3d" stay distinct. A final "e" is never stripped from an
+// uninflected word ("plan"/"plane", "cap"/"cape" stay apart). An inflected
+// single-syllable consonant-vowel-consonant stem keeps its silent-e spelling
+// only, so "hoping" matches "hope" and not "hop" while "hopping" matches "hop";
+// final w/x/y roots ("box"/"boxing", "play"/"playing") do not take that path.
+// Other stems also offer the silent-e spelling ("dancing" matches "dance"), and
+// "-ies" plurals offer both the consonant-y and "-ie" singular candidates
+// ("cookie"/"cookies", "study"/"studies"). A doubled final consonant keeps both
+// spellings ("filling" matches "fill", "called" matches "call").
 function keywordStems(word) {
-  let w = word.trim().toLowerCase().replace(/\s+/g, " ");
-  if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
-  else if (w.length > 4 && w.endsWith("sses")) return [w.slice(0, -1)];
+  const literal = word.trim().toLowerCase().replace(/\s+/g, " ");
+  let w = literal;
+  if (w.length > 4 && w.endsWith("ies")) {
+    return [`${w.slice(0, -3)}y`, w.slice(0, -1), literal];
+  }
+  if (w.length > 4 && w.endsWith("sses")) return [w.slice(0, -1), literal];
   else if (w.length > 4 && w.endsWith("ouses")) w = w.slice(0, -1);
   else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) w = w.slice(0, -2);
   else if (w.length > 4 && w.endsWith("es")) w = w.slice(0, -1);
@@ -247,15 +253,15 @@ function keywordStems(word) {
   if (inflected) {
     const last = w.at(-1);
     const doubled = w.length > 3 && /\p{L}/u.test(last) && last === w.at(-2);
-    if (doubled) return [w.slice(0, -1), w];
+    if (doubled) return [w.slice(0, -1), w, literal];
     if (w && /\p{L}/u.test(last) && !w.endsWith("e")) {
-      const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvwxyz]$/.test(w)
+      const singleVowelCvc = /[bcdfghjklmnpqrstvz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
         && (w.match(/[aeiouy]+/g) || []).length === 1;
-      if (singleVowelCvc) return [`${w}e`];
-      return [w, `${w}e`];
+      if (singleVowelCvc) return [`${w}e`, literal];
+      return [w, `${w}e`, literal];
     }
   }
-  return [w];
+  return [w, literal];
 }
 
 function checkKeywords(record, profile, label, add) {

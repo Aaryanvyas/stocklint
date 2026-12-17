@@ -765,6 +765,16 @@ test("keyword stems cover s-ending singulars, silent-e verbs and consonant-y pas
     ["call,called,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["plan,planning,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["open,opening,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["box,boxing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["mix,mixed,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["play,playing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["cookie,cookies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["movie,movies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["selfie,selfies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["speed,speeding,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["proceed,proceeding,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["string,stringing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["hop,hoping,beach,ocean,orange sky", null],
   ];
   for (const [keywords, expected] of cases) {
     const dir = batch({
