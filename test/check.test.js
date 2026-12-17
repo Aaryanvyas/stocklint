@@ -730,3 +730,36 @@ test("keywords that share a word stem warn, distinct words do not", () => {
     }
   }
 });
+
+test("keyword stems cover s-ending singulars, silent-e verbs and consonant-y pasts", () => {
+  const cases = [
+    ["bus,buses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["gas,gases,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["lens,lenses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["dance,dancing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["make,making,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["hike,hiking,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["dance,danced,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["study,studied,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["carry,carried,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["study,studies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["wave,waves,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["apple,apples,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["2d,3d,beach,ocean,orange sky", null],
+    ["a3,a4,beach,ocean,orange sky", null],
+    ["glasses,glass,beach,ocean,orange sky", null],
+    ["sun,sunset,beach,ocean,orange sky", null],
+  ];
+  for (const [keywords, expected] of cases) {
+    const dir = batch({
+      "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',
+      "metadata.csv": `Filename,Title,Keywords,Category,Releases\nsun.svg,Flat sun icon over the sea,"${keywords}",8,\n`,
+    });
+    const ids = ruleIds(checkBatch({ dir, platform: "adobe-stock" }));
+    if (expected) {
+      assert.ok(ids.includes(expected), `${keywords}: expected ${expected}, got ${ids.join(", ")}`);
+    } else {
+      assert.ok(!ids.includes("keywords-stem-duplicate"), `${keywords}: unexpected ${expected}`);
+    }
+  }
+});

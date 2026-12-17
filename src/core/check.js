@@ -221,17 +221,23 @@ function checkTitle(record, profile, label, add) {
   }
 }
 
-// A crude English stem, enough to pair "sunset"/"sunsets" and "running"/"run"
-// without a dictionary: strip a plural, "-ing" or "-ed", then one of a doubled
-// final letter. Words that only start the same way ("sun" and "sunset") keep
-// different stems on purpose, so the rule does not guess at compounds.
+// A crude English stem, enough to pair "sunset"/"sunsets", "bus"/"buses",
+// "dance"/"dancing" and "study"/"studied" without a dictionary: strip a plural,
+// consonant-y past, "-ing" or "-ed", a final silent "e", then one of a doubled
+// final letter. Keep digits so "2d"/"3d" stay distinct. Words that only start
+// the same way ("sun" and "sunset") keep different stems on purpose, so the
+// rule does not guess at compounds; "glasses" and "glass" stay apart too.
 function keywordStem(word) {
-  let w = word.toLowerCase().replace(/[^\p{L}]/gu, "");
+  let w = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
-  else if (w.length > 4 && w.endsWith("es") && !w.endsWith("ses")) w = w.slice(0, -2);
+  else if (w.length > 4 && w.endsWith("sses")) return w.slice(0, -1);
+  else if (w.length > 4 && w.endsWith("es")) w = w.slice(0, -2);
   else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
-  if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  if (w.length > 4 && w.endsWith("ied")) w = `${w.slice(0, -3)}y`;
+  else if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
   else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
   if (w.length > 3 && w.at(-1) === w.at(-2)) w = w.slice(0, -1);
   return w;
 }
