@@ -255,8 +255,9 @@ function keywordStems(word) {
     const doubled = w.length > 3 && /\p{L}/u.test(last) && last === w.at(-2);
     if (doubled) return [w.slice(0, -1), w, literal];
     if (w && /\p{L}/u.test(last) && !w.endsWith("e")) {
+      const lastWord = w.slice(w.lastIndexOf(" ") + 1);
       const singleVowelCvc = /[bcdfghjklmnpqrstvz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
-        && (w.match(/[aeiouy]+/g) || []).length === 1;
+        && (lastWord.match(/[aeiouy]+/g) || []).length === 1;
       if (singleVowelCvc) return [`${w}e`, literal];
       return [w, `${w}e`, literal];
     }

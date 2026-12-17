@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { checkBatch } from "../src/core/check.js";
+
+function batch(files) {
+  const dir = mkdtempSync(join(tmpdir(), "stocklint-"));
+  for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
+  return dir;
+}
+const ruleIds = (result) => result.findings.map((f) => f.ruleId);
+
+test("multi-word keywords count CVC vowel groups only in the final word", () => {
+  for (const [keywords, expected] of [
+    ["person hoping,person hopping,beach,ocean,orange sky", null],
+    ["person hope,person hoping,beach,ocean,orange sky", "keywords-stem-duplicate"],
+  ]) {
+    const dir = batch({
+      "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',
+      "metadata.csv": `Filename,Title,Keywords,Category,Releases\nsun.svg,Flat sun icon over the sea,"${keywords}",8,\n`,
+    });
+    const ids = ruleIds(checkBatch({ dir, platform: "adobe-stock" }));
+    if (expected) {
+      assert.ok(ids.includes(expected), `${keywords}: expected ${expected}, got ${ids.join(", ")}`);
+    } else {
+      assert.ok(!ids.includes("keywords-stem-duplicate"), `${keywords}: unexpected keywords-stem-duplicate`);
+    }
+  }
+});
