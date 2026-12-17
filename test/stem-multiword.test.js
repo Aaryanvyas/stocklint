@@ -16,6 +16,11 @@ test("multi-word keywords count CVC vowel groups only in the final word", () => 
   for (const [keywords, expected] of [
     ["person hoping,person hopping,beach,ocean,orange sky", null],
     ["person hope,person hoping,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["wining,winning,beach,ocean,orange sky", null],
+    ["twining,twinning,beach,ocean,orange sky", null],
+    ["win,winning,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["untie,untied,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["tie,tied,beach,ocean,orange sky", "keywords-stem-duplicate"],
   ]) {
     const dir = batch({
       "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',

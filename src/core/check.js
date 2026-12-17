@@ -230,10 +230,12 @@ function checkTitle(record, profile, label, add) {
 // uninflected word ("plan"/"plane", "cap"/"cape" stay apart). An inflected
 // single-syllable consonant-vowel-consonant stem keeps its silent-e spelling
 // only, so "hoping" matches "hope" and not "hop" while "hopping" matches "hop";
-// final w/x/y roots ("box"/"boxing", "play"/"playing") do not take that path.
-// Other stems also offer the silent-e spelling ("dancing" matches "dance"), and
-// "-ies" plurals offer both the consonant-y and "-ie" singular candidates
-// ("cookie"/"cookies", "study"/"studies"). A doubled final consonant keeps both
+// only a final w/x/y root ("box"/"boxing", "play"/"playing") skips that path,
+// so "wining" still matches "wine" and not "winch"-style roots. Other stems also
+// offer the silent-e spelling ("dancing" matches "dance"), and "-ies" plurals
+// offer both the consonant-y and "-ie" singular candidates
+// ("cookie"/"cookies", "study"/"studies"), as do "-ied" pasts
+// ("study"/"studied", "untie"/"untied"). A doubled final consonant keeps both
 // spellings ("filling" matches "fill", "called" matches "call").
 function keywordStems(word) {
   const literal = word.trim().toLowerCase().replace(/\s+/g, " ");
@@ -247,7 +249,9 @@ function keywordStems(word) {
   else if (w.length > 4 && w.endsWith("es")) w = w.slice(0, -1);
   if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
   let inflected = null;
-  if (w.length > 4 && w.endsWith("ied")) w = `${w.slice(0, -3)}y`;
+  if (w.length > 3 && w.endsWith("ied")) {
+    return [`${w.slice(0, -3)}y`, w.slice(0, -1), literal];
+  }
   else if (w.length > 5 && w.endsWith("ing")) { w = w.slice(0, -3); inflected = "ing"; }
   else if (w.length > 4 && w.endsWith("ed")) { w = w.slice(0, -2); inflected = "ed"; }
   if (inflected) {
@@ -256,7 +260,7 @@ function keywordStems(word) {
     if (doubled) return [w.slice(0, -1), w, literal];
     if (w && /\p{L}/u.test(last) && !w.endsWith("e")) {
       const lastWord = w.slice(w.lastIndexOf(" ") + 1);
-      const singleVowelCvc = /[bcdfghjklmnpqrstvz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
+      const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
         && (lastWord.match(/[aeiouy]+/g) || []).length === 1;
       if (singleVowelCvc) return [`${w}e`, literal];
       return [w, `${w}e`, literal];
