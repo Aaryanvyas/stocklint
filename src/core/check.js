@@ -114,7 +114,7 @@ function checkCsv(csvFile, profile, assetByKey, add) {
   }
   let rows;
   try {
-    rows = parseCsv(raw.toString("utf8"));
+    rows = parseCsv(raw.toString("utf8"), profile.csv.delimiter || ",");
   } catch (err) {
     add("csv-unreadable", "error", basename(csvFile), `CSV could not be parsed: ${err.message}`, null,
       "Fix quoting in the CSV and save it as UTF-8.");
