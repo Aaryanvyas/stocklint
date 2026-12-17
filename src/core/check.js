@@ -223,12 +223,15 @@ function checkTitle(record, profile, label, add) {
 
 // A crude English stem, enough to pair "sunset"/"sunsets", "bus"/"buses",
 // "dance"/"dancing" and "study"/"studied" without a dictionary: strip a plural,
-// consonant-y past, "-ing" or "-ed", then one of a doubled final letter. Keep
-// word boundaries, digits and symbols so "green house"/"greenhouse", "C++"/"C#"
-// and "2d"/"3d" stay distinct. A final "e" is never stripped from an uninflected
-// word ("plan"/"plane", "cap"/"cape" stay apart); an inflected form also offers
-// its silent-e spelling ("dancing" matches "dance") without matching doubled
-// stems to another word ("planning" matches "plan", not "plane").
+// consonant-y past, "-ing" or "-ed". Keep word boundaries, digits and symbols
+// so "green house"/"greenhouse", "C++"/"C#" and "2d"/"3d" stay distinct. A
+// final "e" is never stripped from an uninflected word ("plan"/"plane",
+// "cap"/"cape" stay apart). An inflected single-syllable consonant-vowel-
+// consonant stem keeps its silent-e spelling only, so "hoping" matches "hope"
+// and not "hop" while "hopping" matches "hop"; other stems also offer the
+// silent-e spelling ("dancing" matches "dance"). A doubled final consonant
+// keeps both spellings, so "filling" matches "fill" and "called" matches
+// "call" without losing "planning"/"hop" pairings.
 function keywordStems(word) {
   let w = word.trim().toLowerCase().replace(/\s+/g, " ");
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
@@ -242,9 +245,13 @@ function keywordStems(word) {
   else if (w.length > 5 && w.endsWith("ing")) { w = w.slice(0, -3); inflected = "ing"; }
   else if (w.length > 4 && w.endsWith("ed")) { w = w.slice(0, -2); inflected = "ed"; }
   if (inflected) {
-    const doubled = w.length > 3 && /\p{L}/u.test(w.at(-1)) && w.at(-1) === w.at(-2);
-    if (doubled) w = w.slice(0, -1);
-    if (!doubled && w && /\p{L}/u.test(w.at(-1)) && !w.endsWith("e")) {
+    const last = w.at(-1);
+    const doubled = w.length > 3 && /\p{L}/u.test(last) && last === w.at(-2);
+    if (doubled) return [w.slice(0, -1), w];
+    if (w && /\p{L}/u.test(last) && !w.endsWith("e")) {
+      const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvwxyz]$/.test(w)
+        && (w.match(/[aeiouy]+/g) || []).length === 1;
+      if (singleVowelCvc) return [`${w}e`];
       return [w, `${w}e`];
     }
   }
