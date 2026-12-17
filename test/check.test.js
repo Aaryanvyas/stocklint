@@ -744,6 +744,8 @@ test("keyword stems cover s-ending singulars, silent-e verbs and consonant-y pas
     ["carry,carried,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["study,studies,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["wave,waves,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["house,houses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["status,statuses,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["apple,apples,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["2d,3d,beach,ocean,orange sky", null],
     ["a3,a4,beach,ocean,orange sky", null],
