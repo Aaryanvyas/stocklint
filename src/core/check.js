@@ -223,23 +223,32 @@ function checkTitle(record, profile, label, add) {
 
 // A crude English stem, enough to pair "sunset"/"sunsets", "bus"/"buses",
 // "dance"/"dancing" and "study"/"studied" without a dictionary: strip a plural,
-// consonant-y past, "-ing" or "-ed", a final silent "e", then one of a doubled
-// final letter. Keep digits so "2d"/"3d" stay distinct. Words that only start
-// the same way ("sun" and "sunset") keep different stems on purpose, so the
-// rule does not guess at compounds; "glasses" and "glass" stay apart too.
-function keywordStem(word) {
-  let w = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+// consonant-y past, "-ing" or "-ed", then one of a doubled final letter. Keep
+// word boundaries, digits and symbols so "green house"/"greenhouse", "C++"/"C#"
+// and "2d"/"3d" stay distinct. A final "e" is never stripped from an uninflected
+// word ("plan"/"plane", "cap"/"cape" stay apart); an inflected form also offers
+// its silent-e spelling ("dancing" matches "dance") without matching doubled
+// stems to another word ("planning" matches "plan", not "plane").
+function keywordStems(word) {
+  let w = word.trim().toLowerCase().replace(/\s+/g, " ");
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
-  else if (w.length > 4 && w.endsWith("sses")) return w.slice(0, -1);
-  else if (w.length > 4 && w.endsWith("es")) w = w.slice(0, -2);
-  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
+  else if (w.length > 4 && w.endsWith("sses")) return [w.slice(0, -1)];
+  else if (w.length > 4 && w.endsWith("ouses")) w = w.slice(0, -1);
+  else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) w = w.slice(0, -2);
+  else if (w.length > 4 && w.endsWith("es")) w = w.slice(0, -1);
   if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
+  let inflected = null;
   if (w.length > 4 && w.endsWith("ied")) w = `${w.slice(0, -3)}y`;
-  else if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
-  else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
-  if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
-  if (w.length > 3 && w.at(-1) === w.at(-2)) w = w.slice(0, -1);
-  return w;
+  else if (w.length > 5 && w.endsWith("ing")) { w = w.slice(0, -3); inflected = "ing"; }
+  else if (w.length > 4 && w.endsWith("ed")) { w = w.slice(0, -2); inflected = "ed"; }
+  if (inflected) {
+    const doubled = w.length > 3 && /\p{L}/u.test(w.at(-1)) && w.at(-1) === w.at(-2);
+    if (doubled) w = w.slice(0, -1);
+    if (!doubled && w && /\p{L}/u.test(w.at(-1)) && !w.endsWith("e")) {
+      return [w, `${w}e`];
+    }
+  }
+  return [w];
 }
 
 function checkKeywords(record, profile, label, add) {
@@ -266,13 +275,20 @@ function checkKeywords(record, profile, label, add) {
   }
   const stemGroups = new Map();
   for (const kw of keywords) {
-    const key = keywordStem(kw);
-    if (!key) continue;
-    const group = stemGroups.get(key) || [];
-    if (!group.some((seenKw) => seenKw.toLowerCase() === kw.toLowerCase())) group.push(kw);
-    stemGroups.set(key, group);
+    const keys = new Set(keywordStems(kw).filter(Boolean));
+    for (const key of keys) {
+      const group = stemGroups.get(key) || [];
+      if (!group.some((seenKw) => seenKw.toLowerCase() === kw.toLowerCase())) group.push(kw);
+      stemGroups.set(key, group);
+    }
   }
-  const stemPairs = [...stemGroups.values()].filter((group) => group.length > 1);
+  const pairMap = new Map();
+  for (const group of stemGroups.values()) {
+    if (group.length < 2) continue;
+    const pairKey = group.map((kw) => kw.toLowerCase()).sort().join("\u0000");
+    if (!pairMap.has(pairKey)) pairMap.set(pairKey, group);
+  }
+  const stemPairs = [...pairMap.values()];
   if (stemPairs.length) {
     add("keywords-stem-duplicate", "warning", label,
       `Keywords share a word stem: ${stemPairs.map((group) => group.join(" / ")).join("; ")}.`,
