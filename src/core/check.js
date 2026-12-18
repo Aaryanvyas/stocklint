@@ -245,6 +245,12 @@ function checkTitle(record, profile, label, add) {
 // five-letter "-ing" forms with a vowel-initial dropped-e stem ("age"/"aging",
 // "ice"/"icing", "use"/"using") keep the silent-e candidate, and "-ed" pasts
 // of "-ee" bases ("free"/"freed", "agree"/"agreed") keep their extra-e stem.
+// Ambiguous "-ses" plurals keep both the "-es" and "-s" singular candidates
+// ("rose"/"roses", "case"/"cases"), while lexical "-s" words such as "news"
+// are not treated as plurals. Short "-ying" forms reach the "-ie" recovery
+// ("tie"/"tying", "die"/"dying", "lie"/"lying") without opening lexical
+// "-ing" words such as "thing".
+const LEXICAL_S_WORDS = new Set(["news"]);
 function keywordStems(word) {
   const literal = word.trim().toLowerCase().replace(/\s+/g, " ");
   let w = literal;
@@ -254,17 +260,18 @@ function keywordStems(word) {
   let pluralStripped = false;
   if (w.length > 4 && w.endsWith("sses")) { w = w.slice(0, -1); pluralStripped = true; }
   else if (w.length > 4 && w.endsWith("ouses")) { w = w.slice(0, -1); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("ses")) { return [w.slice(0, -2), w.slice(0, -1), literal]; }
   else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) { w = w.slice(0, -2); pluralStripped = true; }
   else if (w.length > 4 && w.endsWith("oes")) { return [w.slice(0, -2), w.slice(0, -1), literal]; }
   else if (w.length > 4 && w.endsWith("es")) { w = w.slice(0, -1); pluralStripped = true; }
-  if (!pluralStripped && w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
+  if (!pluralStripped && w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !LEXICAL_S_WORDS.has(w)) w = w.slice(0, -1);
   let inflected = null;
   if (w.length > 3 && w.endsWith("ied")) {
     return [`${w.slice(0, -3)}y`, w.slice(0, -2), w.slice(0, -1), literal];
   }
   else if (
     w.endsWith("ing") &&
-    (w.length > 5 || (w.length === 5 && /^[aeiou]/.test(w.slice(0, -3))))
+    (w.length > 5 || w.endsWith("ying") || (w.length === 5 && /^[aeiou]/.test(w.slice(0, -3))))
   ) {
     w = w.slice(0, -3);
     inflected = "ing";

@@ -51,6 +51,13 @@ test("multi-word keywords count CVC vowel groups only in the final word", () => 
     ["tomato,tomatoes,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["shoe,shoes,beach,ocean,orange sky", "keywords-stem-duplicate"],
     ["canoe,canoes,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["new,news,beach,ocean,orange sky", null],
+    ["rose,roses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["vase,vases,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["case,cases,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["tie,tying,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["die,dying,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["lie,lying,beach,ocean,orange sky", "keywords-stem-duplicate"],
   ]) {
     const dir = batch({
       "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',
