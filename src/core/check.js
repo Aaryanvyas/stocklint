@@ -231,8 +231,12 @@ function checkTitle(record, profile, label, add) {
 // single-syllable consonant-vowel-consonant stem keeps its silent-e spelling
 // only, so "hoping" matches "hope" and not "hop" while "hopping" matches "hop";
 // only a final w/x/y root ("box"/"boxing", "play"/"playing") skips that path,
-// so "wining" still matches "wine" and not "winch"-style roots. Other stems also
-// offer the silent-e spelling ("dancing" matches "dance"), and "-ies" plurals
+// so "wining" still matches "wine" and not "winch"-style roots. A doubled final
+// consonant after a vowel digraph ("earring" -> "earr") does not lose one copy.
+// Only one plural suffix is removed ("tenses" -> "tens", not "ten"). Four-letter
+// silent-e pasts ("age"/"aged", "use"/"used", "ice"/"iced", "dye"/"dyed") are
+// handled, while "see"/"seed"-style words keep their double vowel. Other stems
+// also offer the silent-e spelling ("dancing" matches "dance"), and "-ies" plurals
 // offer both the consonant-y and "-ie" singular candidates
 // ("cookie"/"cookies", "study"/"studies"), as do "-ied" pasts
 // ("study"/"studied", "untie"/"untied"). A doubled final consonant keeps both
@@ -246,11 +250,12 @@ function keywordStems(word) {
   if (w.length > 4 && w.endsWith("ies")) {
     return [`${w.slice(0, -3)}y`, w.slice(0, -1), literal];
   }
-  if (w.length > 4 && w.endsWith("sses")) return [w.slice(0, -1), literal];
-  else if (w.length > 4 && w.endsWith("ouses")) w = w.slice(0, -1);
-  else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) w = w.slice(0, -2);
-  else if (w.length > 4 && w.endsWith("es")) w = w.slice(0, -1);
-  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
+  let pluralStripped = false;
+  if (w.length > 4 && w.endsWith("sses")) { w = w.slice(0, -1); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("ouses")) { w = w.slice(0, -1); pluralStripped = true; }
+  else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) { w = w.slice(0, -2); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("es")) { w = w.slice(0, -1); pluralStripped = true; }
+  if (!pluralStripped && w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
   let inflected = null;
   if (w.length > 3 && w.endsWith("ied")) {
     return [`${w.slice(0, -3)}y`, w.slice(0, -1), literal];
@@ -262,11 +267,18 @@ function keywordStems(word) {
     w = w.slice(0, -3);
     inflected = "ing";
   }
-  else if (w.length > 4 && w.endsWith("ed")) { w = w.slice(0, -2); inflected = "ed"; }
+  else if (
+    w.endsWith("ed") &&
+    (w.length > 4 || (w.length === 4 && /^\p{L}[^aeiou]e$/u.test(w.slice(0, -1))))
+  ) { w = w.slice(0, -2); inflected = "ed"; }
   if (inflected) {
     const last = w.at(-1);
     const doubled = w.length > 3 && /\p{L}/u.test(last) && last === w.at(-2);
-    if (doubled) return [w.slice(0, -1), w, literal];
+    if (doubled) {
+      const vowelDigraph = /[aeiou]/.test(w.at(-3) || "") && /[aeiou]/.test(w.at(-4) || "");
+      if (vowelDigraph) return [w, literal];
+      return [w.slice(0, -1), w, literal];
+    }
     if (w && /\p{L}/u.test(last)) {
       const lastWord = w.slice(w.lastIndexOf(" ") + 1);
       const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
