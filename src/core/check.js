@@ -249,7 +249,8 @@ function checkTitle(record, profile, label, add) {
 // ("rose"/"roses", "case"/"cases"), while lexical "-s" words such as "news"
 // are not treated as plurals. Short "-ying" forms reach the "-ie" recovery
 // ("tie"/"tying", "die"/"dying", "lie"/"lying") without opening lexical
-// "-ing" words such as "thing".
+// "-ing" words such as "thing" or generating unrelated "-ye" words
+// ("dye,dying" and "lye,lying" stay distinct).
 const LEXICAL_S_WORDS = new Set(["news"]);
 function keywordStems(word) {
   const literal = word.trim().toLowerCase().replace(/\s+/g, " ");
@@ -298,7 +299,8 @@ function keywordStems(word) {
       const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
         && (lastWord.match(/[aeiouy]+/g) || []).length === 1;
       if (singleVowelCvc) return [`${w}e`, ...yToIe, literal];
-      return [w, `${w}e`, ...yToIe, literal];
+      if (yToIe.length) return [w, ...yToIe, literal];
+      return [w, `${w}e`, literal];
     }
   }
   return [w, literal];
