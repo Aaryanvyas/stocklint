@@ -233,8 +233,9 @@ function checkTitle(record, profile, label, add) {
 // only a final w/x/y root ("box"/"boxing", "play"/"playing") skips that path,
 // so "wining" still matches "wine" and not "winch"-style roots. A doubled final
 // consonant after a vowel digraph ("earring" -> "earr") does not lose one copy.
-// Only one plural suffix is removed ("tenses" -> "tens", not "ten"). Four-letter
-// silent-e pasts ("age"/"aged", "use"/"used", "ice"/"iced", "dye"/"dyed") are
+// Only one plural suffix is removed ("tenses" -> "tens", not "ten"). "-oes"
+// plurals offer both the "-o" and "-oe" singular candidates ("hero"/"heroes",
+// "potato"/"potatoes" and "shoe"/"shoes"). Four-letter silent-e pasts ("age"/"aged", "use"/"used", "ice"/"iced", "dye"/"dyed") are
 // handled, while "see"/"seed"-style words keep their double vowel. Other stems
 // also offer the silent-e spelling ("dancing" matches "dance"), and "-ies" plurals
 // offer both the consonant-y and "-ie" singular candidates
@@ -254,6 +255,7 @@ function keywordStems(word) {
   if (w.length > 4 && w.endsWith("sses")) { w = w.slice(0, -1); pluralStripped = true; }
   else if (w.length > 4 && w.endsWith("ouses")) { w = w.slice(0, -1); pluralStripped = true; }
   else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) { w = w.slice(0, -2); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("oes")) { return [w.slice(0, -2), w.slice(0, -1), literal]; }
   else if (w.length > 4 && w.endsWith("es")) { w = w.slice(0, -1); pluralStripped = true; }
   if (!pluralStripped && w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
   let inflected = null;
