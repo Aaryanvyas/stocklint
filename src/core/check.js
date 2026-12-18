@@ -258,7 +258,7 @@ function keywordStems(word) {
   if (!pluralStripped && w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
   let inflected = null;
   if (w.length > 3 && w.endsWith("ied")) {
-    return [`${w.slice(0, -3)}y`, w.slice(0, -1), literal];
+    return [`${w.slice(0, -3)}y`, w.slice(0, -2), w.slice(0, -1), literal];
   }
   else if (
     w.endsWith("ing") &&
@@ -275,16 +275,21 @@ function keywordStems(word) {
     const last = w.at(-1);
     const doubled = w.length > 3 && /\p{L}/u.test(last) && last === w.at(-2);
     if (doubled) {
-      const vowelDigraph = /[aeiou]/.test(w.at(-3) || "") && /[aeiou]/.test(w.at(-4) || "");
+      const before = w.at(-4) || "";
+      const quU = before === "u" && w.at(-5) === "q";
+      const vowelDigraph = !quU && /[aeiou]/.test(w.at(-3) || "") && /[aeiou]/.test(before);
       if (vowelDigraph) return [w, literal];
       return [w.slice(0, -1), w, literal];
     }
     if (w && /\p{L}/u.test(last)) {
+      const yToIe = inflected === "ing" && w.endsWith("y")
+        ? [`${w.slice(0, -1)}ie`]
+        : [];
       const lastWord = w.slice(w.lastIndexOf(" ") + 1);
       const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
         && (lastWord.match(/[aeiouy]+/g) || []).length === 1;
-      if (singleVowelCvc) return [`${w}e`, literal];
-      return [w, `${w}e`, literal];
+      if (singleVowelCvc) return [`${w}e`, ...yToIe, literal];
+      return [w, `${w}e`, ...yToIe, literal];
     }
   }
   return [w, literal];
