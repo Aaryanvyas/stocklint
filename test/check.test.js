@@ -709,3 +709,83 @@ test("a Dreamstime batch with the official CSV headers passes", () => {
   assert.equal(result.ok, true, JSON.stringify(result.findings));
   assert.equal(result.findings.length, 0);
 });
+
+test("keywords that share a word stem warn, distinct words do not", () => {
+  const cases = [
+    ["sunset,sunsets,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["running,run,shoe,marathon,race day", "keywords-stem-duplicate"],
+    ["sun,sunset,beach,ocean,orange sky", null],
+    ["glasses,glass,beach,ocean,orange sky", null],
+  ];
+  for (const [keywords, expected] of cases) {
+    const dir = batch({
+      "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',
+      "metadata.csv": `Filename,Title,Keywords,Category,Releases\nsun.svg,Flat sun icon over the sea,"${keywords}",8,\n`,
+    });
+    const ids = ruleIds(checkBatch({ dir, platform: "adobe-stock" }));
+    if (expected) {
+      assert.ok(ids.includes(expected), `${keywords}: expected ${expected}, got ${ids.join(", ")}`);
+    } else {
+      assert.ok(!ids.includes("keywords-stem-duplicate"), `${keywords}: unexpected ${expected}`);
+    }
+  }
+});
+
+test("keyword stems cover s-ending singulars, silent-e verbs and consonant-y pasts", () => {
+  const cases = [
+    ["bus,buses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["gas,gases,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["lens,lenses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["dance,dancing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["make,making,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["hike,hiking,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["dance,danced,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["study,studied,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["carry,carried,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["study,studies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["wave,waves,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["house,houses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["status,statuses,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["apple,apples,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["walk,walking,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["2d,3d,beach,ocean,orange sky", null],
+    ["plan,plane,beach,ocean,orange sky", null],
+    ["cap,cape,beach,ocean,orange sky", null],
+    ["green house,greenhouse,beach,ocean,orange sky", null],
+    ["C++,C#,beach,ocean,orange sky", null],
+    ["a3,a4,beach,ocean,orange sky", null],
+    ["glasses,glass,beach,ocean,orange sky", null],
+    ["sun,sunset,beach,ocean,orange sky", null],
+    ["hop,hopping,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["hope,hoping,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["hoping,hopping,beach,ocean,orange sky", null],
+    ["taping,tapping,beach,ocean,orange sky", null],
+    ["tape,taping,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["fill,filling,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["call,called,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["plan,planning,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["open,opening,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["box,boxing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["mix,mixed,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["play,playing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["cookie,cookies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["movie,movies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["selfie,selfies,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["speed,speeding,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["proceed,proceeding,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["string,stringing,beach,ocean,orange sky", "keywords-stem-duplicate"],
+    ["hop,hoping,beach,ocean,orange sky", null],
+  ];
+  for (const [keywords, expected] of cases) {
+    const dir = batch({
+      "sun.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="5000" height="5000"><circle cx="2500" cy="2500" r="1000" fill="#f5a623"/></svg>',
+      "metadata.csv": `Filename,Title,Keywords,Category,Releases\nsun.svg,Flat sun icon over the sea,"${keywords}",8,\n`,
+    });
+    const ids = ruleIds(checkBatch({ dir, platform: "adobe-stock" }));
+    if (expected) {
+      assert.ok(ids.includes(expected), `${keywords}: expected ${expected}, got ${ids.join(", ")}`);
+    } else {
+      assert.ok(!ids.includes("keywords-stem-duplicate"), `${keywords}: unexpected ${expected}`);
+    }
+  }
+});

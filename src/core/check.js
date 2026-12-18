@@ -221,6 +221,91 @@ function checkTitle(record, profile, label, add) {
   }
 }
 
+// A crude English stem, enough to pair "sunset"/"sunsets", "bus"/"buses",
+// "dance"/"dancing" and "study"/"studied" without a dictionary: strip a plural,
+// consonant-y past, "-ing" or "-ed", and keep the literal word as one candidate
+// so a base that itself ends in "-ed"/"-ing" ("speed"/"speeding") still pairs.
+// Keep word boundaries, digits and symbols so "green house"/"greenhouse",
+// "C++"/"C#" and "2d"/"3d" stay distinct. A final "e" is never stripped from an
+// uninflected word ("plan"/"plane", "cap"/"cape" stay apart). An inflected
+// single-syllable consonant-vowel-consonant stem keeps its silent-e spelling
+// only, so "hoping" matches "hope" and not "hop" while "hopping" matches "hop";
+// only a final w/x/y root ("box"/"boxing", "play"/"playing") skips that path,
+// so "wining" still matches "wine" and not "winch"-style roots. A doubled final
+// consonant after a vowel digraph ("earring" -> "earr") does not lose one copy.
+// Only one plural suffix is removed ("tenses" -> "tens", not "ten"). "-oes"
+// plurals offer both the "-o" and "-oe" singular candidates ("hero"/"heroes",
+// "potato"/"potatoes" and "shoe"/"shoes"). Four-letter silent-e pasts ("age"/"aged", "use"/"used", "ice"/"iced", "dye"/"dyed") are
+// handled, while "see"/"seed"-style words keep their double vowel. Other stems
+// also offer the silent-e spelling ("dancing" matches "dance"), and "-ies" plurals
+// offer both the consonant-y and "-ie" singular candidates
+// ("cookie"/"cookies", "study"/"studies"), as do "-ied" pasts
+// ("study"/"studied", "untie"/"untied"). A doubled final consonant keeps both
+// spellings ("filling" matches "fill", "called" matches "call"). Regular
+// five-letter "-ing" forms with a vowel-initial dropped-e stem ("age"/"aging",
+// "ice"/"icing", "use"/"using") keep the silent-e candidate, and "-ed" pasts
+// of "-ee" bases ("free"/"freed", "agree"/"agreed") keep their extra-e stem.
+// Ambiguous "-ses" plurals keep both the "-es" and "-s" singular candidates
+// ("rose"/"roses", "case"/"cases"), while lexical "-s" words such as "news"
+// are not treated as plurals. Short "-ying" forms reach the "-ie" recovery
+// ("tie"/"tying", "die"/"dying", "lie"/"lying") without opening lexical
+// "-ing" words such as "thing" or generating unrelated "-ye" words
+// ("dye,dying" and "lye,lying" stay distinct).
+const LEXICAL_S_WORDS = new Set(["news"]);
+function keywordStems(word) {
+  const literal = word.trim().toLowerCase().replace(/\s+/g, " ");
+  let w = literal;
+  if (w.length > 4 && w.endsWith("ies")) {
+    return [`${w.slice(0, -3)}y`, w.slice(0, -1), literal];
+  }
+  let pluralStripped = false;
+  if (w.length > 4 && w.endsWith("sses")) { w = w.slice(0, -1); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("ouses")) { w = w.slice(0, -1); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("ses")) { return [w.slice(0, -2), w.slice(0, -1), literal]; }
+  else if (w.length > 4 && /(?:s|x|z|ch|sh)es$/.test(w)) { w = w.slice(0, -2); pluralStripped = true; }
+  else if (w.length > 4 && w.endsWith("oes")) { return [w.slice(0, -2), w.slice(0, -1), literal]; }
+  else if (w.length > 4 && w.endsWith("es")) { w = w.slice(0, -1); pluralStripped = true; }
+  if (!pluralStripped && w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !LEXICAL_S_WORDS.has(w)) w = w.slice(0, -1);
+  let inflected = null;
+  if (w.length > 3 && w.endsWith("ied")) {
+    return [`${w.slice(0, -3)}y`, w.slice(0, -2), w.slice(0, -1), literal];
+  }
+  else if (
+    w.endsWith("ing") &&
+    (w.length > 5 || w.endsWith("ying") || (w.length === 5 && /^[aeiou]/.test(w.slice(0, -3))))
+  ) {
+    w = w.slice(0, -3);
+    inflected = "ing";
+  }
+  else if (
+    w.endsWith("ed") &&
+    (w.length > 4 || (w.length === 4 && /^\p{L}[^aeiou]e$/u.test(w.slice(0, -1))))
+  ) { w = w.slice(0, -2); inflected = "ed"; }
+  if (inflected) {
+    const last = w.at(-1);
+    const doubled = w.length > 3 && /\p{L}/u.test(last) && last === w.at(-2);
+    if (doubled) {
+      const before = w.at(-4) || "";
+      const quU = before === "u" && w.at(-5) === "q";
+      const vowelDigraph = !quU && /[aeiou]/.test(w.at(-3) || "") && /[aeiou]/.test(before);
+      if (vowelDigraph) return [w, literal];
+      return [w.slice(0, -1), w, literal];
+    }
+    if (w && /\p{L}/u.test(last)) {
+      const yToIe = inflected === "ing" && w.endsWith("y")
+        ? [`${w.slice(0, -1)}ie`]
+        : [];
+      const lastWord = w.slice(w.lastIndexOf(" ") + 1);
+      const singleVowelCvc = /[bcdfghjklmnpqrstvwxyz][aeiou][bcdfghjklmnpqrstvz]$/.test(w)
+        && (lastWord.match(/[aeiouy]+/g) || []).length === 1;
+      if (singleVowelCvc) return [`${w}e`, ...yToIe, literal];
+      if (yToIe.length) return [w, ...yToIe, literal];
+      return [w, `${w}e`, literal];
+    }
+  }
+  return [w, literal];
+}
+
 function checkKeywords(record, profile, label, add) {
   const raw = record[profile.csv.keywordsField] || "";
   const parts = raw.split(",");
@@ -242,6 +327,27 @@ function checkKeywords(record, profile, label, add) {
     add("keywords-duplicate", "warning", label,
       `Duplicate keywords: ${[...new Set(dupes)].join(", ")}.`, dupes.length,
       "Keep each keyword once.");
+  }
+  const stemGroups = new Map();
+  for (const kw of keywords) {
+    const keys = new Set(keywordStems(kw).filter(Boolean));
+    for (const key of keys) {
+      const group = stemGroups.get(key) || [];
+      if (!group.some((seenKw) => seenKw.toLowerCase() === kw.toLowerCase())) group.push(kw);
+      stemGroups.set(key, group);
+    }
+  }
+  const pairMap = new Map();
+  for (const group of stemGroups.values()) {
+    if (group.length < 2) continue;
+    const pairKey = group.map((kw) => kw.toLowerCase()).sort().join("\u0000");
+    if (!pairMap.has(pairKey)) pairMap.set(pairKey, group);
+  }
+  const stemPairs = [...pairMap.values()];
+  if (stemPairs.length) {
+    add("keywords-stem-duplicate", "warning", label,
+      `Keywords share a word stem: ${stemPairs.map((group) => group.join(" / ")).join("; ")}.`,
+      stemPairs.length, "Use one form of the word; agencies fold the rest together.");
   }
   if (profile.metadata.keywordsMin && keywords.length < profile.metadata.keywordsMin) {
     add("keywords-too-few", "error", label,
