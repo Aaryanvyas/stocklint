@@ -1,6 +1,7 @@
 // Minimal RFC 4180 style CSV parser: quoted fields, embedded commas,
 // embedded newlines, escaped quotes ("") and a leading UTF-8 BOM.
-export function parseCsv(text) {
+
+export function parseCsv(text, delimiter = ",") {
   if (typeof text !== "string") throw new TypeError("parseCsv expects a string");
   const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const rows = [];
@@ -20,7 +21,7 @@ export function parseCsv(text) {
       field += ch; i += 1; continue;
     }
     if (ch === '"' && field === "") { inQuotes = true; i += 1; continue; }
-    if (ch === ",") { pushField(); i += 1; continue; }
+    if (ch === delimiter) { pushField(); i += 1; continue; }
     if (ch === "\r") { if (src[i + 1] === "\n") i += 1; pushRow(); i += 1; continue; }
     if (ch === "\n") { pushRow(); i += 1; continue; }
     field += ch; i += 1;

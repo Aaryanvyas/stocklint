@@ -1,0 +1,92 @@
+{
+  "id": "freepik",
+  "name": "Freepik",
+  "lastVerified": "2026-12-17",
+  "csv": {
+    "delimiter": ";",
+    "headers": [
+      "File name",
+      "Title",
+      "Keywords",
+      "Prompt",
+      "Model"
+    ],
+    "filenameField": "File name",
+    "filenameIncludesExtension": true,
+    "titleField": "Title",
+    "keywordsField": "Keywords",
+    "categoryField": null,
+    "maxBytes": null,
+    "maxRows": null,
+    "optionalHeaders": [
+      "Prompt",
+      "Model"
+    ]
+  },
+  "metadata": {
+    "categoryRequired": false,
+    "filenameMaxChars": null,
+    "titleMaxChars": null,
+    "titleMinWords": null,
+    "keywordsMin": null,
+    "keywordsMax": null,
+    "keywordsWarnAt": null
+  },
+  "files": {
+    "extensions": [
+      ".jpg",
+      ".jpeg",
+      ".eps",
+      ".psd"
+    ],
+    "maxBytes": null,
+    "maxBytesByExtension": {
+      ".eps": 80000000,
+      ".psd": 250000000
+    },
+    "image": {
+      "minMegapixels": null,
+      "maxMegapixels": null,
+      "minShortestSide": null,
+      "maxSide": null,
+      "megapixelExtensions": []
+    }
+  },
+  "notes": [
+    "CSV columns are separated by semicolons; keywords within a cell are separated by commas.",
+    "CSV headers are File name, Title, Keywords, Prompt and Model.",
+    "Prompt and Model are used for AI-generated resources.",
+    "EPS files must be between 0.5 MB and 80 MB; only the maximum is enforced.",
+    "JPEG photos must be between 0.5 MB and 80 MB, with each side between 2,000 and 10,000 pixels.",
+    "EPS JPG previews have separate requirements from standalone photos.",
+    "PSD files have a 250 MB maximum; other technical requirements depend on the asset category.",
+    "EPS and PSD uploads require matching JPG previews with the same filename."
+  ],
+  "sources": [
+    {
+      "label": "Freepik CSV Upload Instructions",
+      "url": "https://www.magnific.com/ai/contributors/how-to-create-a-csv-file",
+      "verified": "2026-12-17"
+    },
+    {
+      "label": "Freepik Photo Guidelines",
+      "url": "https://www.magnific.com/ai/contributors/photo-guidelines",
+      "verified": "2026-12-17"
+    },
+    {
+      "label": "Freepik Vector Guidelines",
+      "url": "https://www.magnific.com/ai/contributors/vector-guidelines",
+      "verified": "2026-12-17"
+    },
+    {
+      "label": "Freepik PSD Guidelines",
+      "url": "https://www.freepik.com/ai/contributors/psd-guidelines",
+      "verified": "2026-12-17"
+    },
+    {
+      "label": "Freepik AI-generated Resource Prompts",
+      "url": "https://www.freepik.com/ai/contributors/ai-generated-resources-prompts",
+      "verified": "2026-12-17"
+    }
+  ]
+}

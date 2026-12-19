@@ -89,6 +89,21 @@ test("Vecteezy matches filenames without extension", () => {
   assert.ok(!ruleIds(result).includes("file-missing"));
 });
 
+
+test("Freepik parses semicolon-separated CSV with comma-separated keywords", () => {
+  const dir = batch({
+    "sunset.jpg": jpegFixture({ width: 3000, height: 2000 }),
+    "metadata.csv":
+      "File name;Title;Keywords;Prompt;Model\n" +
+      'sunset.jpg;Mountain sunset;"sunset,mountains,nature,sky,landscape";;\n',
+  });
+
+  const result = checkBatch({ dir, platform: "freepik" });
+
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.equal(result.findings.length, 0);
+});
+
 test("valid Pond5 batch passes", () => {
   const dir = batch({
     "sunset.jpg": jpegFixture({ width: 3000, height: 2000 }),
