@@ -4,6 +4,18 @@ All notable changes to StockLint are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-19
+
+### Added
+
+- Freepik profile (#57, thanks @sanskritis089-cmyk).
+- HTML report format (#53, thanks @Beehtrix).
+- Keyword stem-duplicate warning (#52, thanks @Beehtrix).
+
+Fifteen platforms supported: 123RF, Adobe Stock, Alamy, Depositphotos,
+Dreamstime, Envato Elements, Freepik, iStock, MiriCanvas, Pond5, Shutterstock,
+Storyblocks, Vecteezy, VectorStock, and Wirestock.
+
 ## [0.4.0] - 2026-12-15
 
 ### Added
