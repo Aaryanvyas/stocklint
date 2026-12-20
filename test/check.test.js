@@ -812,3 +812,62 @@ test("keyword stems cover s-ending singulars, silent-e verbs and consonant-y pas
     }
   }
 });
+
+test("rawpixel profile leaves every limit null and cites official pages", () => {
+  const p = loadProfile("rawpixel");
+  assert.equal(p.id, "rawpixel");
+  assert.equal(p.name, "rawpixel");
+  assert.deepEqual([...p.files.extensions].sort(), [".jpeg", ".jpg", ".mov", ".mp4", ".png"]);
+  assert.deepEqual(p.csv.headers, ["Filename", "Title", "Description", "Keywords"]);
+  assert.equal(p.csv.categoryField, null);
+  assert.equal(p.metadata.categoryRequired, false);
+  // rawpixel publishes no contributor limits, so every limit stays null
+  // rather than being guessed.
+  for (const key of ["keywordsMin", "keywordsMax", "keywordsWarnAt", "titleMaxChars", "titleMinWords", "titleWarnChars", "filenameMaxChars"]) {
+    assert.equal(p.metadata[key], null, key);
+  }
+  assert.equal(p.files.maxBytes, null);
+  assert.deepEqual(p.files.maxBytesByExtension, {});
+  assert.equal(p.files.image.minMegapixels, null);
+  assert.equal(p.files.image.maxMegapixels, null);
+  assert.equal(p.files.image.maxSide, null);
+  assert.equal(p.files.image.minShortestSide, null);
+  assert.equal(p.csv.maxBytes, null);
+  assert.equal(p.csv.maxRows, null);
+  assert.equal(p.lastVerified, "2026-12-20");
+
+  assert.ok(p.sources.length >= 3);
+  assert.ok(p.sources.every((s) => s.url.startsWith("https://www.rawpixel.com/") && s.label && s.verified === p.lastVerified));
+  assert.ok(p.sources.some((s) => s.url === "https://www.rawpixel.com/about"));
+  assert.ok(p.sources.some((s) => s.url === "https://www.rawpixel.com/join-us"));
+
+  const notes = p.notes.join("\n").toLowerCase();
+  for (const required of ["in-house", "no contributor", "user content", "null"]) {
+    assert.ok(notes.includes(required), `expected notes to mention ${required}`);
+  }
+});
+
+test("rawpixel valid example batch passes", () => {
+  const dir = join(root, "examples", "rawpixel-valid");
+  const result = checkBatch({ dir, platform: "rawpixel" });
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.equal(result.findings.length, 0, JSON.stringify(result.findings));
+  assert.equal(result.rowsChecked, 2);
+  assert.equal(result.filesChecked, 2);
+});
+
+test("rawpixel invalid example batch fails with generic checks only", () => {
+  const dir = join(root, "examples", "rawpixel-invalid");
+  const result = checkBatch({ dir, platform: "rawpixel" });
+  assert.equal(result.ok, false);
+  const ids = ruleIds(result);
+  for (const id of ["title-empty", "keywords-duplicate", "file-extension"]) {
+    assert.ok(ids.includes(id), `expected ${id} in ${ids.join(",")}`);
+  }
+  const extensionFiles = result.findings.filter((f) => f.ruleId === "file-extension").map((f) => f.file);
+  assert.deepEqual(extensionFiles, ["spinner.gif"]);
+  // No numeric limit is verified for rawpixel, so no numeric rule may fire.
+  for (const id of ["image-megapixels", "keywords-too-few", "keywords-too-many", "title-too-long", "file-too-large"]) {
+    assert.ok(!ids.includes(id), `unexpected ${id}`);
+  }
+});
