@@ -216,9 +216,22 @@ writeFileSync(join(adobeStockDir, "metadata.csv"),
   + 'mountain-lake.jpg,Calm mountain lake at sunrise with pine forest,"lake,sunrise,mountains,pine forest,reflection,water,landscape,nature,morning,calm",11,\n'
   + 'flat-moon.svg,Flat crescent moon icon on dark blue background,"moon,crescent,icon,flat,night,sleep,vector,illustration,sky,minimal",8,\n');
 
-console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid, examples/wirestock-invalid, examples/storyblocks-valid, examples/storyblocks-invalid and examples/adobe-stock, examples/rawpixel-valid, examples/rawpixel-invalid");
+// Freepik batch: two 4000x3000 photo JPEGs (inside the 2,000-10,000 px per
+// side that Freepik asks for) and a semicolon-delimited CSV with commas
+// between keywords. The first row shows the optional Prompt and Model columns
+// for an AI-generated image; the second leaves them empty.
+const freepikDir = join(root, "examples", "freepik");
+mkdirSync(freepikDir, { recursive: true });
+writeFileSync(join(freepikDir, "paper-boats.jpg"), jpegFixture({ width: 4000, height: 3000 }));
+writeFileSync(join(freepikDir, "wheat-field.jpg"), jpegFixture({ width: 4200, height: 2800 }));
+writeFileSync(join(freepikDir, "metadata.csv"),
+  "File name;Title;Keywords;Prompt;Model\n"
+  + 'paper-boats.jpg;Colorful paper boats floating on calm blue water;"paper boat,origami,water,colorful,toy,blue,floating,craft,childhood,calm";"Colorful origami boats on calm blue water, soft morning light";Example Model\n'
+  + 'wheat-field.jpg;Golden wheat field under a clear summer sky;"wheat,field,summer,agriculture,farm,golden,harvest,rural,landscape,sky";;\n');
+
+console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid, examples/wirestock-invalid, examples/storyblocks-valid, examples/storyblocks-invalid and examples/adobe-stock, examples/rawpixel-valid, examples/rawpixel-invalid, examples/freepik");
 console.log("Note: examples/shutterstock/waves.mp4 and examples/storyblocks-valid/city-lights.mov are committed placeholders, generated with ffmpeg (see the comments above).");
-console.log("Note: examples/alamy/*.jpg, examples/alamy-invalid/small.jpg and examples/wirestock-*/*.jpg and examples/storyblocks-invalid/skyline.jpg and examples/adobe-stock/mountain-lake.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
+console.log("Note: examples/alamy/*.jpg, examples/alamy-invalid/small.jpg and examples/wirestock-*/*.jpg and examples/storyblocks-invalid/skyline.jpg and examples/adobe-stock/mountain-lake.jpg and examples/freepik/*.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
 
 // Dreamstime batch: an opaque PNG (Dreamstime measures megapixels for JPG/JPEG
 // only) and the CSV headers of the official Image spreadsheet template, with
