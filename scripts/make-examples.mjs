@@ -172,7 +172,34 @@ writeFileSync(join(storyblocksInvalidDir, "metadata.csv"),
   + 'skyline.jpg,"Aerial view of a city skyline at night with brightly lit office towers, busy streets below and a calm river reflecting the colorful city lights","A city skyline at night.","city,skyline,night,towers,lights,urban"\n'
   + 'traffic.avi,"Evening traffic moving along a wide city avenue","Cars driving along an avenue in the evening.","traffic,cars,city,evening,avenue"\n');
 
-console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid, examples/wirestock-invalid, examples/storyblocks-valid and examples/storyblocks-invalid");
+// rawpixel valid batch: a photo JPEG and an opaque PNG icon. rawpixel
+// publishes no contributor limits, so nothing numeric is enforced; the batch
+// only needs coherent CSV metadata.
+const rawpixelDir = join(root, "examples", "rawpixel-valid");
+mkdirSync(rawpixelDir, { recursive: true });
+writeFileSync(join(rawpixelDir, "forest.jpg"), jpegFixture({ width: 3000, height: 2000 }));
+writeFileSync(join(rawpixelDir, "leaf-icon.png"), encodePng(800, 800, (x, y) => {
+  const dx = x - 400, dy = y - 400;
+  return dx * dx + dy * dy <= 300 * 300 ? [46, 125, 50, 255] : [255, 255, 255, 255];
+}));
+writeFileSync(join(rawpixelDir, "metadata.csv"),
+  "Filename,Title,Description,Keywords\n"
+  + 'forest.jpg,"Sunlight filtering through a pine forest canopy","Tall pine trees in a quiet forest as morning light falls between the trunks.","forest,pine,trees,sunlight,morning,nature,canopy,green,outdoor,calm"\n'
+  + 'leaf-icon.png,"Green leaf icon on a plain white background","Simple flat leaf icon for nature and ecology themes.","leaf,icon,green,nature,ecology,plant,flat,minimal,vector,organic"\n');
+
+// rawpixel invalid batch: a GIF (not a common upload format and outside the
+// profile's conservative extension list), a row with an empty title and a
+// row with duplicate keywords.
+const rawpixelInvalidDir = join(root, "examples", "rawpixel-invalid");
+mkdirSync(rawpixelInvalidDir, { recursive: true });
+writeFileSync(join(rawpixelInvalidDir, "meadow.jpg"), jpegFixture({ width: 3000, height: 2000 }));
+writeFileSync(join(rawpixelInvalidDir, "spinner.gif"), Buffer.from("GIF89a"));
+writeFileSync(join(rawpixelInvalidDir, "metadata.csv"),
+  "Filename,Title,Description,Keywords\n"
+  + 'meadow.jpg,,"A wide green meadow in spring.","meadow,grass,spring"\n'
+  + 'spinner.gif,"Animated loading spinner","A small animated spinner for interfaces.","spinner,loading,spinner,animation"\n');
+
+console.log("Examples written to examples/valid, examples/invalid, examples/miricanvas, examples/vecteezy, examples/shutterstock, examples/alamy, examples/alamy-invalid, examples/wirestock-valid, examples/wirestock-invalid, examples/storyblocks-valid, examples/storyblocks-invalid, examples/rawpixel-valid and examples/rawpixel-invalid");
 console.log("Note: examples/shutterstock/waves.mp4 and examples/storyblocks-valid/city-lights.mov are committed placeholders, generated with ffmpeg (see the comments above).");
 console.log("Note: examples/alamy/*.jpg, examples/alamy-invalid/small.jpg and examples/wirestock-*/*.jpg and examples/storyblocks-invalid/skyline.jpg are minimal JPEG header fixtures carrying dimensions, not real photos.");
 
