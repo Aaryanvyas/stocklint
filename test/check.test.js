@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -731,6 +731,19 @@ test("the Adobe Stock example batch passes", () => {
   const result = checkBatch({ dir: join(root, "examples", "adobe-stock"), platform: "adobe-stock" });
   assert.equal(result.ok, true, JSON.stringify(result.findings));
   assert.equal(result.findings.length, 0);
+});
+
+// The Freepik example batch: a semicolon-delimited CSV with the profile's
+// headers, one row with Prompt and Model filled in and one without.
+test("the Freepik example batch passes", () => {
+  const dir = join(root, "examples", "freepik");
+  const [header] = readFileSync(join(dir, "metadata.csv"), "utf8").split(/\r?\n/);
+  assert.equal(header, "File name;Title;Keywords;Prompt;Model");
+  const result = checkBatch({ dir, platform: "freepik" });
+  assert.equal(result.ok, true, JSON.stringify(result.findings));
+  assert.equal(result.findings.length, 0, JSON.stringify(result.findings));
+  assert.equal(result.rowsChecked, 2);
+  assert.equal(result.filesChecked, 2);
 });
 
 test("keywords that share a word stem warn, distinct words do not", () => {
