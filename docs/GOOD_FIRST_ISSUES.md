@@ -1,43 +1,22 @@
 # Good first issues
 
 Scoped starter tasks for new contributors. Each one should land with a test.
-Comment on the issue before starting so two people do not duplicate work.
+Comment on the issue before starting so two people do not duplicate work, and check the current [open `good first issue` list](https://github.com/Aderali06/stocklint/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for up-to-date assignment status.
 
 ## Profile and data tasks (no engine code)
 
-1. **Verify Shutterstock file size and image dimension limits** from an
-   official Shutterstock page, fill the null fields in
-   `profiles/shutterstock.json`, and cite the source with a verification date.
-2. **Verify Vecteezy file size and dimension limits** the same way for
-   `profiles/vecteezy.json`, and settle the keyword maximum disagreement
-   noted in the profile.
-3. **Add a Freepik profile** in `profiles/freepik.json` with CSV headers,
-   limits, sources, and one test.
-4. **Add a Dreamstime profile** the same way.
-5. **Adobe category list**: record the published category ids in the Adobe
-   profile and warn on values outside the list.
-6. **Translate one docs page** or improve `README.id.md` wording.
+1. **Add an Artgrid profile** ([#60](https://github.com/Aderali06/stocklint/issues/60)): add `profiles/artgrid.json` following the shape of existing video profiles, with limits verified against Artgrid's official contributor pages (leave unverified limits `null`), `sources`, `lastVerified`, valid/invalid example batches under `examples/`, and tests.
+2. **Add a PantherMedia profile** ([#59](https://github.com/Aderali06/stocklint/issues/59)): add `profiles/panthermedia.json` following existing profiles, with limits verified against PantherMedia's official contributor pages (`null` if unverified), `sources`, `lastVerified`, valid/invalid example batches under `examples/`, and tests.
+3. **Add a PIXTA profile** ([#58](https://github.com/Aderali06/stocklint/issues/58)): add `profiles/pixta.json` following existing profiles, with limits verified against PIXTA's official contributor pages (`null` if unverified), `sources`, `lastVerified`, valid/invalid example batches under `examples/`, and tests.
+4. **In progress / check assignees first**: **Add a Motion Array profile** ([#48](https://github.com/Aderali06/stocklint/issues/48)) and **Translate the README to Portuguese** ([#63](https://github.com/Aderali06/stocklint/issues/63)) are open starter tasks currently assigned on the tracker.
 
 ## Small code tasks
 
-7. **Keyword stem duplicates**: warn when keywords repeat a word stem, for
-   example `sunset` and `sunsets`, with tests.
-8. **Title keyword-list warning**: warn when a title is mostly comma-separated
-   single words instead of a sentence.
-9. **PNG palette support** in the alpha margin decoder (colour type 3 with
-   tRNS), with a generated fixture.
-10. **16-bit PNG support** in the alpha margin decoder, with a fixture.
-11. **HTML report format**: `--format html` writing a single self-contained
-    report file from the same findings.
-12. **Watch mode**: re-run checks when files in the batch folder change.
-13. **EPS header check**: read the bounding box from EPS files and report
-    dimensions like other images.
-14. **Video duration guidance**: warn when a clip is shorter or longer than
-    the profile range once official limits are verified.
+5. **Watch mode** ([#12](https://github.com/Aderali06/stocklint/issues/12)): re-run checks when files in the batch folder change, with unit tests.
+6. **Video duration guidance** ([#14](https://github.com/Aderali06/stocklint/issues/14)): warn when a clip is shorter or longer than a profile's verified duration range, with tests.
+
+*(Larger feature task, `help wanted`: **Add `stocklint convert`** ([#55](https://github.com/Aderali06/stocklint/issues/55)) to generate per-platform CSVs from one master CSV; propose a design on the issue before starting.)*
 
 ## Fixture tasks
 
-15. Add a MiriCanvas valid example batch under `examples/` with a cropped PNG
-    icon and matching CSV.
-16. Add a Vecteezy example batch showing the optional License column.
-17. Add a Shutterstock example batch with a video file placeholder and CSV.
+Earlier standalone fixture tasks have been completed. Today, generated fixtures live alongside each new profile task above ([#58](https://github.com/Aderali06/stocklint/issues/58), [#59](https://github.com/Aderali06/stocklint/issues/59), [#60](https://github.com/Aderali06/stocklint/issues/60)): add small generated assets via `scripts/make-examples.mjs` for both valid and invalid example batches under `examples/`, and cover them with a test in `test/check.test.js`.
